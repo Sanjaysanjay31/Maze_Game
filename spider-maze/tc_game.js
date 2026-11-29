@@ -2242,13 +2242,16 @@ function update(dt) {
     Snd.music(false);
     Snd.sfx("win");
     toast("★ ALL HEROES ESCAPED! VICTORY! ★");
-    const [p1x, p1y] = pos(G.p1);
-    VFX.cracker(p1x, p1y, T); VFX.confetti(p1x, p1y, T);
-    if (G.p2) { const [p2x, p2y] = pos(G.p2); VFX.cracker(p2x, p2y, T); VFX.confetti(p2x, p2y, T); }
-    if (G.p3) { const [p3x, p3y] = pos(G.p3); VFX.cracker(p3x, p3y, T); VFX.confetti(p3x, p3y, T); }
+    if (G.p1 && !G.dead.has(G.p1.id)) { const [p1x, p1y] = pos(G.p1); VFX.cracker(p1x, p1y, T); VFX.confetti(p1x, p1y, T); }
+    if (G.p2 && !G.dead.has(G.p2.id)) { const [p2x, p2y] = pos(G.p2); VFX.cracker(p2x, p2y, T); VFX.confetti(p2x, p2y, T); }
+    if (G.p3 && !G.dead.has(G.p3.id)) { const [p3x, p3y] = pos(G.p3); VFX.cracker(p3x, p3y, T); VFX.confetti(p3x, p3y, T); }
     VFX.add("ring", cen(...L.exit)[0], cen(...L.exit)[1], T, { c: "#22c55e" });
     if (GameRecorder.recording) {
-      const winHoldMs = (L && Number.isFinite(L.winHoldMs)) ? L.winHoldMs : ((L && L.under30s) ? 1600 : 3800);
+      let winHoldMs = (L && Number.isFinite(L.winHoldMs)) ? L.winHoldMs : ((L && L.under30s) ? 1600 : 3800);
+      if (L && Number.isFinite(L.targetRecMs) && GameRecorder.startTime) {
+        const recElapsedMs = Date.now() - GameRecorder.startTime;
+        winHoldMs = clamp(L.targetRecMs - recElapsedMs, 1500, 4400);
+      }
       setTimeout(() => { GameRecorder.stop(); }, winHoldMs);
     }
   }

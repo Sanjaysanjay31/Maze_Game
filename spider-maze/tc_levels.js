@@ -7399,5 +7399,2798 @@ window.LEVELS = [
         "speedMul": 0.65
       }
     ]
+  },
+  {
+    "name": "Level 15: Mirror Trap Logic (29s)",
+    "W": 19,
+    "H": 31,
+    "theme": "blue",
+    "alwaysAuto": true,
+    "exitFly": true,
+    "deathFly": true,
+    "under30s": true,
+    "winHoldMs": 2800,
+    "targetRecMs": 29000,
+    "start": [
+      1,
+      0
+    ],
+    "start2": [
+      4,
+      0
+    ],
+    "start3": [
+      1,
+      2
+    ],
+    "hero3": "bulldog",
+    "exit": [
+      2,
+      9
+    ],
+    "walls": [
+      "1111111111111111111",
+      "1000000000001000001",
+      "1000000000001000001",
+      "1111001111001001001",
+      "1001000001001001001",
+      "1001000001001001001",
+      "1001111001111001111",
+      "1000000000000000001",
+      "1000000000000000001",
+      "1111111001111111111",
+      "1000000000000000001",
+      "1000000000000000001",
+      "1111111001111111111",
+      "1000000000000000001",
+      "1000000000000000001",
+      "1001001001111001001",
+      "1001001001000001001",
+      "1001001001000001001",
+      "1111111001111111111",
+      "1000000000000000001",
+      "1000000000000000001",
+      "1001001001111111001",
+      "1001001000000001001",
+      "1001001000000001001",
+      "1001111001001001001",
+      "1000001001001001001",
+      "1000001001001001001",
+      "1111111001111111111",
+      "1000000000000000001",
+      "1000000000000000001",
+      "1111111111111111111"
+    ],
+    "cast": {
+      "friends": [
+        "tom",
+        "cherry",
+        "bulldog"
+      ],
+      "enemies": [
+        "redfox",
+        "blackfox"
+      ]
+    },
+    "enemies": [
+      {
+        "id": "redfox",
+        "name": "Red Fox",
+        "x": 8,
+        "y": 14,
+        "speed": 1.85,
+        "hp": 1,
+        "waitForFrame": true,
+        "bounds": [
+          7.6,
+          13.6,
+          9.2,
+          15.2
+        ],
+        "waypoints": [
+          [
+            8,
+            14
+          ],
+          [
+            8.8,
+            14
+          ],
+          [
+            8,
+            14.8
+          ]
+        ]
+      },
+      {
+        "id": "blackfox",
+        "name": "Black Fox",
+        "x": 8,
+        "y": 23,
+        "speed": 1.9,
+        "hp": 2,
+        "waitForFrame": true,
+        "bounds": [
+          7.6,
+          22.6,
+          9.2,
+          24.2
+        ],
+        "waypoints": [
+          [
+            8,
+            22.8
+          ],
+          [
+            8.8,
+            23
+          ],
+          [
+            8,
+            23.8
+          ]
+        ]
+      }
+    ],
+    "bubbles": [],
+    "shields": [
+      [
+        5,
+        11
+      ],
+      [
+        5,
+        20
+      ]
+    ],
+    "bombs": [
+      [
+        2,
+        11
+      ],
+      [
+        11,
+        20
+      ]
+    ],
+    "saws": [
+      [
+        11,
+        11,
+        14,
+        11,
+        "saw_top"
+      ]
+    ],
+    "wsaws": [],
+    "lasers": [],
+    "coins": [
+      [
+        5,
+        5
+      ],
+      [
+        14,
+        8
+      ],
+      [
+        11,
+        8
+      ],
+      [
+        14,
+        11
+      ],
+      [
+        11,
+        14
+      ],
+      [
+        8,
+        17
+      ],
+      [
+        8,
+        20
+      ],
+      [
+        5,
+        20
+      ],
+      [
+        14,
+        23
+      ],
+      [
+        8,
+        26
+      ]
+    ],
+    "gates": [
+      {
+        "id": "gate_star",
+        "blocks": [
+          [
+            13,
+            6
+          ],
+          [
+            14,
+            6
+          ]
+        ],
+        "open": false,
+        "label": "STAR LOCK"
+      },
+      {
+        "id": "gate_bulldog",
+        "blocks": [
+          [
+            6,
+            7
+          ],
+          [
+            6,
+            8
+          ]
+        ],
+        "open": false,
+        "label": "BULLDOG CAGE"
+      },
+      {
+        "id": "gate_trap",
+        "blocks": [
+          [
+            9,
+            10
+          ],
+          [
+            9,
+            11
+          ]
+        ],
+        "open": true,
+        "initialOpen": true,
+        "label": "MIRROR TRAP"
+      }
+    ],
+    "switches": [
+      {
+        "id": "sw_star_gate",
+        "hero": "tom",
+        "x": 8,
+        "y": 4,
+        "side": "top",
+        "color": "#00e676",
+        "targets": [
+          "gate_star"
+        ],
+        "msg": "Green Switch! Tom Unlocked Cherry's Star!"
+      },
+      {
+        "id": "sw_bulldog",
+        "hero": "cherry",
+        "x": 11,
+        "y": 7,
+        "side": "top",
+        "color": "#00e676",
+        "targets": [
+          "gate_bulldog"
+        ],
+        "msg": "Green Switch! Cherry Freed Bulldog!"
+      },
+      {
+        "id": "sw_saw",
+        "hero": "cherry",
+        "x": 14,
+        "y": 11,
+        "side": "bottom",
+        "color": "#00e676",
+        "targets": [
+          "saw_top",
+          "sp_mid"
+        ],
+        "closeTargets": [
+          "gate_trap"
+        ],
+        "msg": "Twist! Spikes & Saw Cleared \u2014 Cherry Trapped!"
+      },
+      {
+        "id": "sw_rescue_cherry",
+        "hero": "bulldog",
+        "x": 11,
+        "y": 14,
+        "side": "top",
+        "color": "#00e676",
+        "targets": [
+          "gate_trap"
+        ],
+        "msg": "Rescue Switch! Bulldog Freed Cherry!"
+      },
+      {
+        "id": "sw_exit",
+        "hero": "tom",
+        "x": 14,
+        "y": 26,
+        "side": "bottom",
+        "color": "#00e676",
+        "targets": [
+          "sp_exit"
+        ],
+        "msg": "Final Switch! Tom Cleared Exit Spikes!"
+      }
+    ],
+    "spikes": [
+      {
+        "id": "sp_mid",
+        "x": 8,
+        "y": 17,
+        "dir": "v"
+      },
+      {
+        "id": "sp_exit",
+        "x": 8,
+        "y": 26,
+        "dir": "v"
+      }
+    ],
+    "autoPlan": [
+      {
+        "focus": 2,
+        "camFocus": [
+          12.5,
+          5.5
+        ],
+        "pauseMs": 680,
+        "parallel": [
+          {
+            "h": 2,
+            "to": [
+              4,
+              1
+            ],
+            "look": [
+              0,
+              1
+            ],
+            "emo": "sad",
+            "emoSec": 1.6,
+            "speedMul": 0.66
+          },
+          {
+            "h": 1,
+            "to": [
+              1,
+              1
+            ],
+            "speedMul": 0.66
+          }
+        ]
+      },
+      {
+        "h": 1,
+        "focus": 1,
+        "to": [
+          2,
+          1
+        ],
+        "camFocus": [
+          11.0,
+          5.5
+        ],
+        "pauseMs": 600,
+        "speedMul": 0.68
+      },
+      {
+        "focus": 2,
+        "camFocus": [
+          8.5,
+          7.5
+        ],
+        "pauseMs": 620,
+        "parallel": [
+          {
+            "h": 2,
+            "to": [
+              3,
+              2
+            ],
+            "emo": "laugh",
+            "emoSec": 1.3,
+            "speedMul": 0.69
+          },
+          {
+            "h": 1,
+            "to": [
+              2,
+              2
+            ],
+            "speedMul": 0.66
+          }
+        ]
+      },
+      {
+        "focus": 2,
+        "camFocus": [
+          6.5,
+          10.5
+        ],
+        "pauseMs": 300,
+        "parallel": [
+          {
+            "h": 2,
+            "to": [
+              1,
+              3
+            ],
+            "speedMul": 0.7
+          },
+          {
+            "h": 3,
+            "to": [
+              2,
+              2
+            ],
+            "speedMul": 0.68
+          },
+          {
+            "h": 1,
+            "to": [
+              2,
+              1
+            ],
+            "speedMul": 0.66
+          }
+        ]
+      },
+      {
+        "focus": 2,
+        "camFocus": [
+          11.5,
+          11.0
+        ],
+        "pauseMs": 780,
+        "parallel": [
+          {
+            "h": 2,
+            "to": [
+              4,
+              3
+            ],
+            "speedMul": 0.71
+          },
+          {
+            "h": 1,
+            "to": [
+              2,
+              3
+            ],
+            "speedMul": 0.66
+          },
+          {
+            "h": 3,
+            "to": [
+              2,
+              2
+            ],
+            "speedMul": 0.66
+          }
+        ]
+      },
+      {
+        "focus": 1,
+        "camBoss": "redfox",
+        "pauseMs": 260,
+        "parallel": [
+          {
+            "h": 1,
+            "to": [
+              0,
+              3
+            ],
+            "key": "7",
+            "speedMul": 0.7
+          },
+          {
+            "h": 3,
+            "to": [
+              2,
+              2
+            ],
+            "speedMul": 0.68
+          }
+        ]
+      },
+      {
+        "h": 1,
+        "focus": 1,
+        "to": [
+          2,
+          3
+        ],
+        "look": [
+          0,
+          1
+        ],
+        "camBoss": "redfox",
+        "key": "8",
+        "targetBoss": "redfox",
+        "pauseMs": 860,
+        "speedMul": 0.7
+      },
+      {
+        "focus": 3,
+        "camFocus": [
+          10.0,
+          12.5
+        ],
+        "pauseMs": 660,
+        "parallel": [
+          {
+            "h": 3,
+            "to": [
+              3,
+              4
+            ],
+            "speedMul": 0.71
+          },
+          {
+            "h": 1,
+            "to": [
+              2,
+              4
+            ],
+            "speedMul": 0.68
+          }
+        ]
+      },
+      {
+        "focus": 3,
+        "camBoss": "blackfox",
+        "pauseMs": 280,
+        "parallel": [
+          {
+            "h": 3,
+            "to": [
+              1,
+              6
+            ],
+            "speedMul": 0.73
+          },
+          {
+            "h": 1,
+            "to": [
+              2,
+              5
+            ],
+            "speedMul": 0.7
+          },
+          {
+            "h": 2,
+            "to": [
+              2,
+              4
+            ],
+            "speedMul": 0.74
+          }
+        ]
+      },
+      {
+        "h": 3,
+        "focus": 3,
+        "to": [
+          2,
+          6
+        ],
+        "look": [
+          0,
+          1
+        ],
+        "camBoss": "blackfox",
+        "key": "shield_throw",
+        "targetBoss": "blackfox",
+        "pauseMs": 740,
+        "speedMul": 0.7
+      },
+      {
+        "focus": 1,
+        "camBoss": "blackfox",
+        "pauseMs": 260,
+        "parallel": [
+          {
+            "h": 1,
+            "to": [
+              3,
+              6
+            ],
+            "key": "7",
+            "speedMul": 0.72
+          },
+          {
+            "h": 3,
+            "to": [
+              2,
+              5
+            ],
+            "speedMul": 0.71
+          },
+          {
+            "h": 2,
+            "to": [
+              2,
+              4
+            ],
+            "speedMul": 0.71
+          }
+        ]
+      },
+      {
+        "h": 1,
+        "focus": 1,
+        "to": [
+          2,
+          6
+        ],
+        "look": [
+          0,
+          1
+        ],
+        "camBoss": "blackfox",
+        "key": "8",
+        "targetBoss": "blackfox",
+        "pauseMs": 820,
+        "speedMul": 0.71
+      },
+      {
+        "focus": 1,
+        "camFocus": [
+          11.0,
+          26.0
+        ],
+        "pauseMs": 580,
+        "parallel": [
+          {
+            "h": 1,
+            "to": [
+              4,
+              8
+            ],
+            "speedMul": 0.75
+          },
+          {
+            "h": 2,
+            "to": [
+              2,
+              7
+            ],
+            "speedMul": 0.75
+          },
+          {
+            "h": 3,
+            "to": [
+              2,
+              6
+            ],
+            "speedMul": 0.73
+          }
+        ]
+      },
+      {
+        "focus": 2,
+        "camFocus": [
+          8.0,
+          27.5
+        ],
+        "pauseMs": 520,
+        "parallel": [
+          {
+            "h": 2,
+            "to": [
+              2,
+              9
+            ],
+            "speedMul": 0.74
+          },
+          {
+            "h": 3,
+            "to": [
+              2,
+              8
+            ],
+            "speedMul": 0.75
+          },
+          {
+            "h": 1,
+            "to": [
+              2,
+              7
+            ],
+            "speedMul": 0.75
+          }
+        ]
+      },
+      {
+        "focus": 3,
+        "camFocus": [
+          8.0,
+          27.5
+        ],
+        "pauseMs": 520,
+        "parallel": [
+          {
+            "h": 3,
+            "to": [
+              2,
+              9
+            ],
+            "speedMul": 0.74
+          },
+          {
+            "h": 1,
+            "to": [
+              2,
+              8
+            ],
+            "speedMul": 0.75
+          }
+        ]
+      },
+      {
+        "h": 1,
+        "focus": 1,
+        "to": [
+          2,
+          9
+        ],
+        "camFocus": [
+          8.0,
+          27.5
+        ],
+        "pauseMs": 560,
+        "speedMul": 0.74
+      }
+    ]
+  },
+  {
+    "name": "Level 16: Cyber Logic Gauntlet (40s)",
+    "W": 22,
+    "H": 40,
+    "theme": "blue",
+    "alwaysAuto": true,
+    "exitFly": true,
+    "deathFly": true,
+    "winHoldMs": 3000,
+    "targetRecMs": 40000,
+    "start": [
+      1,
+      0
+    ],
+    "start2": [
+      4,
+      0
+    ],
+    "start3": [
+      1,
+      2
+    ],
+    "hero3": "bulldog",
+    "exit": [
+      2,
+      12
+    ],
+    "walls": [
+      "1111111111111111111111",
+      "1000000000001000000001",
+      "1000000000001000000001",
+      "1111001111001001001001",
+      "1001000001001001001001",
+      "1001000001001001001001",
+      "1001111001111001111111",
+      "1000000000000000000001",
+      "1000000000000000000001",
+      "1111111001111111111001",
+      "1000000000000000000001",
+      "1000000000000000000001",
+      "1111111001111111111111",
+      "1000000000000000000001",
+      "1000000000000000000001",
+      "1001001001111001001001",
+      "1001001001001001001001",
+      "1001001001001001001001",
+      "1111111001001111111111",
+      "1000000000000000000001",
+      "1000000000000000000001",
+      "1001001001111111001001",
+      "1001000000000000001001",
+      "1001000000000000001001",
+      "1001001001001001001001",
+      "1001001001001001001001",
+      "1001001001001001001001",
+      "1111111001111111111111",
+      "1000000000000000000001",
+      "1000000000000000000001",
+      "1001001001111111001001",
+      "1001001000000001001001",
+      "1001001000000001001001",
+      "1001111001001001001001",
+      "1000001001001001001001",
+      "1000001001001001001001",
+      "1111111001111111111111",
+      "1000000000000000000001",
+      "1000000000000000000001",
+      "1111111111111111111111"
+    ],
+    "cast": {
+      "friends": [
+        "tom",
+        "cherry",
+        "bulldog"
+      ],
+      "enemies": [
+        "redfox",
+        "blackfox",
+        "buffalo"
+      ]
+    },
+    "enemies": [
+      {
+        "id": "redfox",
+        "name": "Red Fox",
+        "x": 8,
+        "y": 14,
+        "speed": 1.85,
+        "hp": 1,
+        "waitForFrame": true,
+        "bounds": [
+          7.6,
+          13.6,
+          9.2,
+          15.2
+        ],
+        "waypoints": [
+          [
+            8,
+            14
+          ],
+          [
+            8.8,
+            14
+          ],
+          [
+            8,
+            14.8
+          ]
+        ]
+      },
+      {
+        "id": "blackfox",
+        "name": "Black Fox",
+        "x": 8,
+        "y": 23,
+        "speed": 1.9,
+        "hp": 3,
+        "waitForFrame": true,
+        "bounds": [
+          7.6,
+          22.6,
+          9.2,
+          24.2
+        ],
+        "waypoints": [
+          [
+            8,
+            22.8
+          ],
+          [
+            8.8,
+            23
+          ],
+          [
+            8,
+            23.8
+          ]
+        ]
+      },
+      {
+        "id": "buffalo",
+        "name": "Buffalo",
+        "x": 8,
+        "y": 32,
+        "speed": 1.85,
+        "hp": 2,
+        "waitForFrame": true,
+        "bounds": [
+          7.6,
+          31.6,
+          9.2,
+          33.2
+        ],
+        "waypoints": [
+          [
+            8,
+            31.8
+          ],
+          [
+            8.8,
+            32
+          ],
+          [
+            8,
+            32.8
+          ]
+        ]
+      }
+    ],
+    "bubbles": [],
+    "shields": [
+      [
+        5,
+        11
+      ],
+      [
+        17,
+        11
+      ],
+      [
+        5,
+        20
+      ]
+    ],
+    "bombs": [
+      [
+        11,
+        20
+      ],
+      [
+        5,
+        29
+      ]
+    ],
+    "saws": [
+      [
+        11,
+        11,
+        14,
+        11,
+        "saw_top"
+      ]
+    ],
+    "wsaws": [],
+    "lasers": [],
+    "coins": [
+      [
+        5,
+        5
+      ],
+      [
+        14,
+        8
+      ],
+      [
+        11,
+        8
+      ],
+      [
+        11,
+        11
+      ],
+      [
+        14,
+        14
+      ],
+      [
+        14,
+        17
+      ],
+      [
+        8,
+        20
+      ],
+      [
+        5,
+        29
+      ],
+      [
+        14,
+        32
+      ],
+      [
+        8,
+        35
+      ]
+    ],
+    "gates": [
+      {
+        "id": "gate_star",
+        "blocks": [
+          [
+            13,
+            6
+          ],
+          [
+            14,
+            6
+          ]
+        ],
+        "open": false,
+        "label": "STAR LOCK"
+      },
+      {
+        "id": "gate_bulldog",
+        "blocks": [
+          [
+            6,
+            7
+          ],
+          [
+            6,
+            8
+          ]
+        ],
+        "open": false,
+        "label": "BULLDOG CAGE"
+      },
+      {
+        "id": "gate_trap",
+        "blocks": [
+          [
+            13,
+            15
+          ],
+          [
+            14,
+            15
+          ]
+        ],
+        "open": true,
+        "initialOpen": true,
+        "label": "TRAP LOCK"
+      }
+    ],
+    "switches": [
+      {
+        "id": "sw_star_gate",
+        "hero": "tom",
+        "x": 8,
+        "y": 4,
+        "side": "top",
+        "color": "#00e676",
+        "targets": [
+          "gate_star"
+        ],
+        "msg": "Green Switch! Tom Unlocked Cherry's Star!"
+      },
+      {
+        "id": "sw_bulldog",
+        "hero": "cherry",
+        "x": 11,
+        "y": 7,
+        "side": "top",
+        "color": "#00e676",
+        "targets": [
+          "gate_bulldog"
+        ],
+        "msg": "Green Switch! Cherry Freed Bulldog!"
+      },
+      {
+        "id": "sw_saw",
+        "hero": "cherry",
+        "x": 14,
+        "y": 11,
+        "side": "bottom",
+        "color": "#00e676",
+        "targets": [
+          "saw_top"
+        ],
+        "msg": "Bubble Switch! Cherry Retracted Saw Blade!"
+      },
+      {
+        "id": "sw_mid",
+        "hero": "cherry",
+        "x": 14,
+        "y": 17,
+        "side": "bottom",
+        "color": "#00e676",
+        "targets": [
+          "sp_mid"
+        ],
+        "closeTargets": [
+          "gate_trap"
+        ],
+        "msg": "Trap Twist! Mid Spikes Opened \u2014 Cherry Trapped!"
+      },
+      {
+        "id": "sw_rescue_cherry",
+        "hero": "tom",
+        "x": 11,
+        "y": 14,
+        "side": "bottom",
+        "color": "#00e676",
+        "targets": [
+          "gate_trap"
+        ],
+        "msg": "Rescue Switch! Tom Freed Cherry!"
+      },
+      {
+        "id": "sw_exit",
+        "hero": "tom",
+        "x": 14,
+        "y": 35,
+        "side": "bottom",
+        "color": "#00e676",
+        "targets": [
+          "sp_exit"
+        ],
+        "msg": "Final Switch! Tom Cleared Exit Spikes!"
+      }
+    ],
+    "spikes": [
+      {
+        "id": "sp_mid",
+        "x": 8,
+        "y": 17,
+        "dir": "v"
+      },
+      {
+        "id": "sp_exit",
+        "x": 8,
+        "y": 35,
+        "dir": "v"
+      }
+    ],
+    "autoPlan": [
+      {
+        "focus": 2,
+        "camFocus": [
+          12.5,
+          5.5
+        ],
+        "pauseMs": 780,
+        "parallel": [
+          {
+            "h": 2,
+            "to": [
+              4,
+              1
+            ],
+            "look": [
+              0,
+              1
+            ],
+            "emo": "sad",
+            "emoSec": 1.6,
+            "speedMul": 0.62
+          },
+          {
+            "h": 1,
+            "to": [
+              1,
+              1
+            ],
+            "speedMul": 0.62
+          }
+        ]
+      },
+      {
+        "h": 1,
+        "focus": 1,
+        "to": [
+          2,
+          1
+        ],
+        "camFocus": [
+          11.0,
+          5.5
+        ],
+        "pauseMs": 680,
+        "speedMul": 0.64
+      },
+      {
+        "focus": 2,
+        "camFocus": [
+          8.5,
+          7.5
+        ],
+        "pauseMs": 680,
+        "parallel": [
+          {
+            "h": 2,
+            "to": [
+              3,
+              2
+            ],
+            "emo": "laugh",
+            "emoSec": 1.3,
+            "speedMul": 0.64
+          },
+          {
+            "h": 1,
+            "to": [
+              2,
+              2
+            ],
+            "speedMul": 0.6
+          }
+        ]
+      },
+      {
+        "focus": 2,
+        "camFocus": [
+          6.5,
+          10.5
+        ],
+        "pauseMs": 300,
+        "parallel": [
+          {
+            "h": 2,
+            "to": [
+              1,
+              3
+            ],
+            "speedMul": 0.66
+          },
+          {
+            "h": 3,
+            "to": [
+              2,
+              2
+            ],
+            "speedMul": 0.64
+          },
+          {
+            "h": 1,
+            "to": [
+              2,
+              1
+            ],
+            "speedMul": 0.62
+          }
+        ]
+      },
+      {
+        "focus": 2,
+        "camFocus": [
+          12.5,
+          11.0
+        ],
+        "pauseMs": 720,
+        "parallel": [
+          {
+            "h": 2,
+            "to": [
+              4,
+              3
+            ],
+            "speedMul": 0.66
+          },
+          {
+            "h": 3,
+            "to": [
+              2,
+              3
+            ],
+            "speedMul": 0.6
+          },
+          {
+            "h": 1,
+            "to": [
+              2,
+              2
+            ],
+            "speedMul": 0.6
+          }
+        ]
+      },
+      {
+        "focus": 3,
+        "camFocus": [
+          14.0,
+          11.5
+        ],
+        "pauseMs": 260,
+        "parallel": [
+          {
+            "h": 3,
+            "to": [
+              5,
+              3
+            ],
+            "speedMul": 0.68
+          },
+          {
+            "h": 2,
+            "to": [
+              2,
+              3
+            ],
+            "speedMul": 0.66
+          },
+          {
+            "h": 1,
+            "to": [
+              2,
+              2
+            ],
+            "speedMul": 0.62
+          }
+        ]
+      },
+      {
+        "h": 3,
+        "focus": 3,
+        "to": [
+          2,
+          3
+        ],
+        "look": [
+          0,
+          1
+        ],
+        "camBoss": "redfox",
+        "key": "shield_throw",
+        "targetBoss": "redfox",
+        "pauseMs": 940,
+        "speedMul": 0.68
+      },
+      {
+        "focus": 2,
+        "camFocus": [
+          11.0,
+          16.0
+        ],
+        "pauseMs": 780,
+        "parallel": [
+          {
+            "h": 2,
+            "to": [
+              4,
+              5
+            ],
+            "speedMul": 0.66
+          },
+          {
+            "h": 3,
+            "to": [
+              2,
+              4
+            ],
+            "speedMul": 0.62
+          },
+          {
+            "h": 1,
+            "to": [
+              2,
+              3
+            ],
+            "speedMul": 0.62
+          }
+        ]
+      },
+      {
+        "focus": 1,
+        "camFocus": [
+          11.5,
+          14.5
+        ],
+        "pauseMs": 680,
+        "parallel": [
+          {
+            "h": 1,
+            "to": [
+              3,
+              4
+            ],
+            "speedMul": 0.66
+          },
+          {
+            "h": 3,
+            "to": [
+              2,
+              4
+            ],
+            "speedMul": 0.62
+          }
+        ]
+      },
+      {
+        "focus": 3,
+        "camBoss": "blackfox",
+        "pauseMs": 260,
+        "parallel": [
+          {
+            "h": 3,
+            "to": [
+              1,
+              6
+            ],
+            "speedMul": 0.68
+          },
+          {
+            "h": 1,
+            "to": [
+              2,
+              5
+            ],
+            "speedMul": 0.66
+          },
+          {
+            "h": 2,
+            "to": [
+              3,
+              4
+            ],
+            "speedMul": 0.68
+          }
+        ]
+      },
+      {
+        "h": 3,
+        "focus": 3,
+        "to": [
+          2,
+          6
+        ],
+        "look": [
+          0,
+          1
+        ],
+        "camBoss": "blackfox",
+        "key": "shield_throw",
+        "targetBoss": "blackfox",
+        "pauseMs": 820,
+        "speedMul": 0.66
+      },
+      {
+        "h": 3,
+        "focus": 3,
+        "to": [
+          2,
+          7
+        ],
+        "look": [
+          0,
+          1
+        ],
+        "camBoss": "blackfox",
+        "sacrificeToBoss": "blackfox",
+        "dmg": 1,
+        "pauseMs": 1220,
+        "speedMul": 0.66
+      },
+      {
+        "focus": 1,
+        "camBoss": "blackfox",
+        "pauseMs": 260,
+        "parallel": [
+          {
+            "h": 1,
+            "to": [
+              3,
+              6
+            ],
+            "key": "7",
+            "speedMul": 0.68
+          },
+          {
+            "h": 2,
+            "to": [
+              2,
+              5
+            ],
+            "speedMul": 0.68
+          }
+        ]
+      },
+      {
+        "h": 1,
+        "focus": 1,
+        "to": [
+          2,
+          6
+        ],
+        "look": [
+          0,
+          1
+        ],
+        "camBoss": "blackfox",
+        "key": "8",
+        "targetBoss": "blackfox",
+        "pauseMs": 920,
+        "speedMul": 0.66
+      },
+      {
+        "focus": 2,
+        "camBoss": "buffalo",
+        "pauseMs": 260,
+        "parallel": [
+          {
+            "h": 2,
+            "to": [
+              1,
+              9
+            ],
+            "key": "7",
+            "speedMul": 0.68
+          },
+          {
+            "h": 1,
+            "to": [
+              2,
+              8
+            ],
+            "speedMul": 0.66
+          }
+        ]
+      },
+      {
+        "h": 2,
+        "focus": 2,
+        "to": [
+          2,
+          9
+        ],
+        "look": [
+          0,
+          1
+        ],
+        "camBoss": "buffalo",
+        "key": "8",
+        "targetBoss": "buffalo",
+        "pauseMs": 940,
+        "speedMul": 0.66
+      },
+      {
+        "focus": 1,
+        "camFocus": [
+          11.0,
+          35.0
+        ],
+        "pauseMs": 660,
+        "parallel": [
+          {
+            "h": 1,
+            "to": [
+              4,
+              11
+            ],
+            "speedMul": 0.68
+          },
+          {
+            "h": 2,
+            "to": [
+              2,
+              10
+            ],
+            "speedMul": 0.66
+          }
+        ]
+      },
+      {
+        "focus": 2,
+        "camFocus": [
+          8.0,
+          36.5
+        ],
+        "pauseMs": 640,
+        "parallel": [
+          {
+            "h": 2,
+            "to": [
+              2,
+              12
+            ],
+            "speedMul": 0.66
+          },
+          {
+            "h": 1,
+            "to": [
+              2,
+              11
+            ],
+            "speedMul": 0.7
+          }
+        ]
+      },
+      {
+        "h": 1,
+        "focus": 1,
+        "to": [
+          2,
+          12
+        ],
+        "camFocus": [
+          8.0,
+          36.5
+        ],
+        "pauseMs": 640,
+        "speedMul": 0.68
+      }
+    ]
+  },
+  {
+    "name": "Level 17: Serpentine Sacrifice (27s)",
+    "W": 16,
+    "H": 28,
+    "theme": "blue",
+    "alwaysAuto": true,
+    "exitFly": true,
+    "deathFly": true,
+    "under30s": true,
+    "winHoldMs": 2400,
+    "targetRecMs": 27000,
+    "start": [
+      0,
+      0
+    ],
+    "start2": [
+      0,
+      3
+    ],
+    "start3": [
+      4,
+      0
+    ],
+    "hero3": "bulldog",
+    "exit": [
+      4,
+      8
+    ],
+    "walls": [
+      "1111111111111111",
+      "1000000000000001",
+      "1000000000000001",
+      "1001001111111001",
+      "1001000000000001",
+      "1001000000000001",
+      "1111111111111001",
+      "1000000000000001",
+      "1000000000000001",
+      "1001001111111001",
+      "1001001000000001",
+      "1001001000000001",
+      "1111111111001111",
+      "1000000000000001",
+      "1000000000000001",
+      "1111001111111111",
+      "1000000000000001",
+      "1000000000000001",
+      "1111001111111111",
+      "1000000000000001",
+      "1000000000000001",
+      "1001001111111111",
+      "1001000000000001",
+      "1001000000000001",
+      "1001111111111001",
+      "1000000001000001",
+      "1000000001000001",
+      "1111111111111111"
+    ],
+    "cast": {
+      "friends": [
+        "tom",
+        "cherry",
+        "bulldog"
+      ],
+      "enemies": [
+        "redfox",
+        "blackfox"
+      ]
+    },
+    "enemies": [
+      {
+        "id": "redfox",
+        "name": "Red Fox",
+        "x": 8,
+        "y": 11,
+        "speed": 1.85,
+        "hp": 1,
+        "waitForFrame": true,
+        "bounds": [
+          7.6,
+          10.6,
+          9.2,
+          12.2
+        ],
+        "waypoints": [
+          [
+            8,
+            11
+          ],
+          [
+            8.8,
+            11
+          ],
+          [
+            8,
+            11.8
+          ]
+        ]
+      },
+      {
+        "id": "blackfox",
+        "name": "Black Fox",
+        "x": 1.8,
+        "y": 17,
+        "speed": 1.9,
+        "hp": 3,
+        "waitForFrame": true,
+        "bounds": [
+          1.3,
+          16.6,
+          2.3,
+          17.6
+        ],
+        "waypoints": [
+          [
+            1.6,
+            16.8
+          ],
+          [
+            2.2,
+            17
+          ],
+          [
+            1.6,
+            17.6
+          ]
+        ]
+      }
+    ],
+    "bubbles": [],
+    "shields": [
+      [
+        14,
+        5
+      ],
+      [
+        5,
+        14
+      ]
+    ],
+    "bombs": [
+      [
+        8,
+        17
+      ]
+    ],
+    "saws": [
+      [
+        14,
+        6,
+        14,
+        9,
+        "saw_right"
+      ]
+    ],
+    "wsaws": [],
+    "lasers": [],
+    "coins": [
+      [
+        5,
+        2
+      ],
+      [
+        5,
+        8
+      ],
+      [
+        11,
+        8
+      ],
+      [
+        14,
+        11
+      ],
+      [
+        14,
+        14
+      ],
+      [
+        11,
+        14
+      ],
+      [
+        5,
+        20
+      ],
+      [
+        5,
+        23
+      ],
+      [
+        2,
+        26
+      ],
+      [
+        14,
+        23
+      ]
+    ],
+    "gates": [
+      {
+        "id": "gate_star",
+        "blocks": [
+          [
+            3,
+            7
+          ],
+          [
+            3,
+            8
+          ]
+        ],
+        "open": false,
+        "label": "STAR LOCK"
+      },
+      {
+        "id": "gate_bulldog",
+        "blocks": [
+          [
+            12,
+            1
+          ],
+          [
+            12,
+            2
+          ]
+        ],
+        "open": false,
+        "label": "BULLDOG CAGE"
+      }
+    ],
+    "switches": [
+      {
+        "id": "sw_star_gate",
+        "hero": "tom",
+        "x": 8,
+        "y": 2,
+        "side": "bottom",
+        "color": "#00e676",
+        "targets": [
+          "gate_star"
+        ],
+        "msg": "Green Switch! Tom Unlocked Cherry's Star!"
+      },
+      {
+        "id": "sw_bulldog",
+        "hero": "tom",
+        "x": 11,
+        "y": 2,
+        "side": "bottom",
+        "color": "#00e676",
+        "targets": [
+          "gate_bulldog"
+        ],
+        "msg": "Green Switch! Tom Freed Bulldog!"
+      },
+      {
+        "id": "sw_saw",
+        "hero": "bulldog",
+        "x": 14,
+        "y": 11,
+        "side": "right",
+        "color": "#00e676",
+        "targets": [
+          "saw_right"
+        ],
+        "msg": "Green Switch! Bulldog Retracted Saw!"
+      },
+      {
+        "id": "sw_mid",
+        "hero": "cherry",
+        "x": 14,
+        "y": 14,
+        "side": "bottom",
+        "color": "#00e676",
+        "targets": [
+          "sp_mid"
+        ],
+        "msg": "Green Switch! Cherry Cleared Mid Spikes!"
+      },
+      {
+        "id": "sw_exit",
+        "hero": "cherry",
+        "x": 5,
+        "y": 26,
+        "side": "bottom",
+        "color": "#00e676",
+        "targets": [
+          "sp_exit"
+        ],
+        "msg": "Final Switch! Cherry Cleared Exit Spikes!"
+      }
+    ],
+    "spikes": [
+      {
+        "id": "sp_mid",
+        "x": 8,
+        "y": 14,
+        "dir": "h"
+      },
+      {
+        "id": "sp_exit",
+        "x": 11,
+        "y": 23,
+        "dir": "h"
+      }
+    ],
+    "autoPlan": [
+      {
+        "focus": 1,
+        "camFocus": [
+          6.5,
+          5.0
+        ],
+        "pauseMs": 460,
+        "parallel": [
+          {
+            "h": 2,
+            "to": [
+              0,
+              2
+            ],
+            "look": [
+              1,
+              0
+            ],
+            "emo": "sad",
+            "emoSec": 1.4,
+            "speedMul": 0.8
+          },
+          {
+            "h": 1,
+            "to": [
+              2,
+              0
+            ],
+            "speedMul": 0.82
+          }
+        ]
+      },
+      {
+        "focus": 1,
+        "camFocus": [
+          11.0,
+          2.5
+        ],
+        "pauseMs": 460,
+        "parallel": [
+          {
+            "h": 1,
+            "to": [
+              3,
+              0
+            ],
+            "speedMul": 0.82
+          },
+          {
+            "h": 2,
+            "to": [
+              3,
+              2
+            ],
+            "emo": "laugh",
+            "emoSec": 1.2,
+            "speedMul": 0.84
+          }
+        ]
+      },
+      {
+        "focus": 3,
+        "camFocus": [
+          11.5,
+          8.5
+        ],
+        "pauseMs": 460,
+        "parallel": [
+          {
+            "h": 3,
+            "to": [
+              4,
+              3
+            ],
+            "minT": 3100,
+            "speedMul": 0.84
+          },
+          {
+            "h": 1,
+            "to": [
+              4,
+              0
+            ],
+            "speedMul": 0.8
+          },
+          {
+            "h": 2,
+            "to": [
+              3,
+              2
+            ],
+            "speedMul": 0.8
+          }
+        ]
+      },
+      {
+        "h": 3,
+        "focus": 3,
+        "to": [
+          3,
+          3
+        ],
+        "look": [
+          -1,
+          0
+        ],
+        "camBoss": "redfox",
+        "key": "shield_throw",
+        "targetBoss": "redfox",
+        "pauseMs": 720,
+        "speedMul": 0.84
+      },
+      {
+        "focus": 2,
+        "camFocus": [
+          11.0,
+          14.0
+        ],
+        "pauseMs": 460,
+        "parallel": [
+          {
+            "h": 2,
+            "to": [
+              4,
+              4
+            ],
+            "speedMul": 0.85
+          },
+          {
+            "h": 3,
+            "to": [
+              3,
+              3
+            ],
+            "speedMul": 0.82
+          },
+          {
+            "h": 1,
+            "to": [
+              4,
+              2
+            ],
+            "speedMul": 0.86
+          }
+        ]
+      },
+      {
+        "focus": 1,
+        "camBoss": "blackfox",
+        "pauseMs": 220,
+        "parallel": [
+          {
+            "h": 1,
+            "to": [
+              1,
+              4
+            ],
+            "speedMul": 0.88
+          },
+          {
+            "h": 3,
+            "to": [
+              3,
+              4
+            ],
+            "speedMul": 0.84
+          },
+          {
+            "h": 2,
+            "to": [
+              4,
+              3
+            ],
+            "speedMul": 0.84
+          }
+        ]
+      },
+      {
+        "h": 1,
+        "focus": 1,
+        "to": [
+          1,
+          5
+        ],
+        "look": [
+          -1,
+          0
+        ],
+        "camBoss": "blackfox",
+        "key": "shield_throw",
+        "targetBoss": "blackfox",
+        "pauseMs": 680,
+        "speedMul": 0.83
+      },
+      {
+        "h": 1,
+        "focus": 1,
+        "to": [
+          0,
+          5
+        ],
+        "look": [
+          -1,
+          0
+        ],
+        "camBoss": "blackfox",
+        "sacrificeToBoss": "blackfox",
+        "dmg": 1,
+        "pauseMs": 940,
+        "speedMul": 0.83
+      },
+      {
+        "focus": 3,
+        "camBoss": "blackfox",
+        "pauseMs": 220,
+        "parallel": [
+          {
+            "h": 3,
+            "to": [
+              2,
+              5
+            ],
+            "key": "7",
+            "speedMul": 0.86
+          },
+          {
+            "h": 2,
+            "to": [
+              2,
+              4
+            ],
+            "speedMul": 0.84
+          }
+        ]
+      },
+      {
+        "h": 3,
+        "focus": 3,
+        "to": [
+          1,
+          5
+        ],
+        "look": [
+          -1,
+          0
+        ],
+        "camBoss": "blackfox",
+        "key": "8",
+        "targetBoss": "blackfox",
+        "pauseMs": 720,
+        "speedMul": 0.84
+      },
+      {
+        "focus": 2,
+        "camFocus": [
+          8.0,
+          24.5
+        ],
+        "pauseMs": 460,
+        "parallel": [
+          {
+            "h": 2,
+            "to": [
+              1,
+              8
+            ],
+            "speedMul": 0.86
+          },
+          {
+            "h": 3,
+            "to": [
+              1,
+              7
+            ],
+            "speedMul": 0.85
+          }
+        ]
+      },
+      {
+        "focus": 3,
+        "camFocus": [
+          11.5,
+          25.0
+        ],
+        "pauseMs": 500,
+        "parallel": [
+          {
+            "h": 3,
+            "to": [
+              4,
+              8
+            ],
+            "speedMul": 0.87
+          },
+          {
+            "h": 2,
+            "to": [
+              4,
+              7
+            ],
+            "speedMul": 0.9
+          }
+        ]
+      },
+      {
+        "h": 2,
+        "focus": 2,
+        "to": [
+          4,
+          8
+        ],
+        "camFocus": [
+          11.5,
+          25.0
+        ],
+        "pauseMs": 520,
+        "speedMul": 0.86
+      }
+    ]
+  },
+  {
+    "name": "Level 18: Final Lone Survivor (30s)",
+    "W": 22,
+    "H": 28,
+    "theme": "blue",
+    "alwaysAuto": true,
+    "exitFly": true,
+    "deathFly": true,
+    "winHoldMs": 2550,
+    "targetRecMs": 30000,
+    "start": [
+      1,
+      0
+    ],
+    "start2": [
+      6,
+      2
+    ],
+    "start3": [
+      6,
+      0
+    ],
+    "hero3": "bulldog",
+    "exit": [
+      0,
+      8
+    ],
+    "walls": [
+      "1111111111111111111111",
+      "1000000001000000000001",
+      "1000000001000000000001",
+      "1001111001001111001001",
+      "1000000000001000001001",
+      "1000000000001000001001",
+      "1001111111001001111111",
+      "1000000000000000000001",
+      "1000000000000000000001",
+      "1111111111001111111111",
+      "1000000000000000000001",
+      "1000000000000000000001",
+      "1001111111111111111111",
+      "1000000000000000000001",
+      "1000000000000000000001",
+      "1111111111001111111111",
+      "1000000000000000000001",
+      "1000000000000000000001",
+      "1001111111111001111111",
+      "1000000000001000000001",
+      "1000000000001000000001",
+      "1111111111111111111001",
+      "1000000000000000000001",
+      "1000000000000000000001",
+      "1001111111111111001111",
+      "1000000000000001000001",
+      "1000000000000001000001",
+      "1111111111111111111111"
+    ],
+    "cast": {
+      "friends": [
+        "tom",
+        "cherry",
+        "bulldog"
+      ],
+      "enemies": [
+        "redfox",
+        "blackfox"
+      ]
+    },
+    "enemies": [
+      {
+        "id": "redfox",
+        "name": "Red Fox",
+        "x": 7.8,
+        "y": 11,
+        "speed": 1.85,
+        "hp": 2,
+        "waitForFrame": true,
+        "bounds": [
+          7.3,
+          10.6,
+          8.2,
+          11.8
+        ],
+        "waypoints": [
+          [
+            7.6,
+            10.8
+          ],
+          [
+            8.1,
+            11
+          ],
+          [
+            7.6,
+            11.6
+          ]
+        ]
+      },
+      {
+        "id": "blackfox",
+        "name": "Black Fox",
+        "x": 14.2,
+        "y": 17,
+        "speed": 1.9,
+        "hp": 3,
+        "waitForFrame": true,
+        "bounds": [
+          13.8,
+          16.6,
+          14.7,
+          17.8
+        ],
+        "waypoints": [
+          [
+            14.0,
+            16.8
+          ],
+          [
+            14.5,
+            17
+          ],
+          [
+            14.0,
+            17.6
+          ]
+        ]
+      }
+    ],
+    "bubbles": [],
+    "shields": [
+      [
+        11,
+        8
+      ],
+      [
+        11,
+        14
+      ]
+    ],
+    "bombs": [
+      [
+        14,
+        11
+      ],
+      [
+        8,
+        17
+      ]
+    ],
+    "saws": [],
+    "wsaws": [],
+    "lasers": [],
+    "coins": [
+      [
+        17,
+        2
+      ],
+      [
+        17,
+        8
+      ],
+      [
+        14,
+        8
+      ],
+      [
+        11,
+        8
+      ],
+      [
+        8,
+        11
+      ],
+      [
+        2,
+        11
+      ],
+      [
+        8,
+        14
+      ],
+      [
+        14,
+        17
+      ],
+      [
+        20,
+        20
+      ],
+      [
+        14,
+        23
+      ]
+    ],
+    "gates": [
+      {
+        "id": "gate_cherry",
+        "blocks": [
+          [
+            18,
+            7
+          ],
+          [
+            18,
+            8
+          ]
+        ],
+        "open": false,
+        "label": "CHERRY CAGE"
+      }
+    ],
+    "switches": [
+      {
+        "id": "sw_cherry_gate",
+        "hero": "bulldog",
+        "x": 14,
+        "y": 2,
+        "side": "bottom",
+        "color": "#00e676",
+        "targets": [
+          "gate_cherry"
+        ],
+        "msg": "Green Switch! Bulldog Unlocked Cherry!"
+      },
+      {
+        "id": "sw_mid",
+        "hero": "tom",
+        "x": 2,
+        "y": 14,
+        "side": "bottom",
+        "color": "#00e676",
+        "targets": [
+          "sp_mid"
+        ],
+        "msg": "Green Switch! Tom Cleared Mid Spikes!"
+      },
+      {
+        "id": "sw_exit",
+        "hero": "tom",
+        "x": 20,
+        "y": 23,
+        "side": "bottom",
+        "color": "#00e676",
+        "targets": [
+          "sp_exit"
+        ],
+        "msg": "Final Switch! Tom Cleared Exit Spikes!"
+      }
+    ],
+    "spikes": [
+      {
+        "id": "sp_mid",
+        "x": 8,
+        "y": 14,
+        "dir": "h"
+      },
+      {
+        "id": "sp_exit",
+        "x": 14,
+        "y": 23,
+        "dir": "h"
+      }
+    ],
+    "autoPlan": [
+      {
+        "focus": 3,
+        "camFocus": [
+          16.5,
+          5.0
+        ],
+        "pauseMs": 540,
+        "parallel": [
+          {
+            "h": 2,
+            "to": [
+              6,
+              2
+            ],
+            "look": [
+              -1,
+              0
+            ],
+            "emo": "sad",
+            "emoSec": 1.6,
+            "speedMul": 0.72
+          },
+          {
+            "h": 3,
+            "to": [
+              4,
+              0
+            ],
+            "speedMul": 0.74
+          },
+          {
+            "h": 1,
+            "to": [
+              2,
+              1
+            ],
+            "speedMul": 0.7
+          }
+        ]
+      },
+      {
+        "focus": 3,
+        "camFocus": [
+          13.5,
+          7.5
+        ],
+        "pauseMs": 280,
+        "parallel": [
+          {
+            "h": 3,
+            "to": [
+              3,
+              2
+            ],
+            "minT": 3100,
+            "speedMul": 0.75
+          },
+          {
+            "h": 2,
+            "to": [
+              4,
+              2
+            ],
+            "emo": "laugh",
+            "emoSec": 1.2,
+            "speedMul": 0.75
+          },
+          {
+            "h": 1,
+            "to": [
+              3,
+              1
+            ],
+            "speedMul": 0.72
+          }
+        ]
+      },
+      {
+        "h": 3,
+        "focus": 3,
+        "to": [
+          3,
+          3
+        ],
+        "look": [
+          -1,
+          0
+        ],
+        "camBoss": "redfox",
+        "key": "shield_throw",
+        "targetBoss": "redfox",
+        "pauseMs": 680,
+        "speedMul": 0.75
+      },
+      {
+        "h": 3,
+        "focus": 3,
+        "to": [
+          2,
+          3
+        ],
+        "look": [
+          -1,
+          0
+        ],
+        "camBoss": "redfox",
+        "sacrificeToBoss": "redfox",
+        "dmg": 1,
+        "pauseMs": 960,
+        "speedMul": 0.75
+      },
+      {
+        "focus": 2,
+        "camBoss": "redfox",
+        "pauseMs": 240,
+        "parallel": [
+          {
+            "h": 2,
+            "to": [
+              4,
+              3
+            ],
+            "key": "7",
+            "speedMul": 0.76
+          },
+          {
+            "h": 1,
+            "to": [
+              3,
+              2
+            ],
+            "speedMul": 0.74
+          }
+        ]
+      },
+      {
+        "h": 2,
+        "focus": 2,
+        "to": [
+          3,
+          3
+        ],
+        "look": [
+          -1,
+          0
+        ],
+        "camBoss": "redfox",
+        "key": "8",
+        "targetBoss": "redfox",
+        "pauseMs": 720,
+        "speedMul": 0.75
+      },
+      {
+        "focus": 1,
+        "camFocus": [
+          5.5,
+          14.0
+        ],
+        "pauseMs": 500,
+        "parallel": [
+          {
+            "h": 1,
+            "to": [
+              0,
+              4
+            ],
+            "speedMul": 0.78
+          },
+          {
+            "h": 2,
+            "to": [
+              1,
+              3
+            ],
+            "speedMul": 0.76
+          }
+        ]
+      },
+      {
+        "focus": 2,
+        "camBoss": "blackfox",
+        "pauseMs": 240,
+        "parallel": [
+          {
+            "h": 2,
+            "to": [
+              3,
+              4
+            ],
+            "speedMul": 0.78
+          },
+          {
+            "h": 1,
+            "to": [
+              2,
+              4
+            ],
+            "speedMul": 0.76
+          }
+        ]
+      },
+      {
+        "h": 2,
+        "focus": 2,
+        "to": [
+          3,
+          5
+        ],
+        "look": [
+          1,
+          0
+        ],
+        "camBoss": "blackfox",
+        "key": "shield_throw",
+        "targetBoss": "blackfox",
+        "pauseMs": 680,
+        "speedMul": 0.75
+      },
+      {
+        "h": 2,
+        "focus": 2,
+        "to": [
+          4,
+          5
+        ],
+        "look": [
+          1,
+          0
+        ],
+        "camBoss": "blackfox",
+        "sacrificeToBoss": "blackfox",
+        "dmg": 1,
+        "pauseMs": 960,
+        "speedMul": 0.75
+      },
+      {
+        "h": 1,
+        "focus": 1,
+        "to": [
+          2,
+          5
+        ],
+        "key": "7",
+        "camBoss": "blackfox",
+        "pauseMs": 240,
+        "speedMul": 0.78
+      },
+      {
+        "h": 1,
+        "focus": 1,
+        "to": [
+          3,
+          5
+        ],
+        "look": [
+          1,
+          0
+        ],
+        "camBoss": "blackfox",
+        "key": "8",
+        "targetBoss": "blackfox",
+        "pauseMs": 720,
+        "speedMul": 0.76
+      },
+      {
+        "h": 1,
+        "focus": 1,
+        "to": [
+          6,
+          7
+        ],
+        "camFocus": [
+          17.0,
+          23.0
+        ],
+        "pauseMs": 500,
+        "speedMul": 0.8
+      },
+      {
+        "h": 1,
+        "focus": 1,
+        "to": [
+          0,
+          8
+        ],
+        "camFocus": [
+          3.5,
+          25.0
+        ],
+        "pauseMs": 560,
+        "speedMul": 0.81
+      }
+    ]
   }
 ];

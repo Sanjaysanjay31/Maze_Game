@@ -140,12 +140,12 @@ async function main() {
       };
     })()`);
     console.log("T_C_index.html assets:", JSON.stringify(assetsCheck));
-    if (assetsCheck.broken.length > 0 || assetsCheck.levels !== 14 || assetsCheck.assetCount < 34 || assetsCheck.props.some(p => !p.ok)) {
+    if (assetsCheck.broken.length > 0 || assetsCheck.levels !== 18 || assetsCheck.assetCount < 34 || assetsCheck.props.some(p => !p.ok)) {
       throw new Error("T_C_index.html asset/level/prop check failed!");
     }
 
-    // Test all 14 levels load and render cleanly
-    for (let i = 0; i < 14; i++) {
+    // Test all 18 levels load and render cleanly
+    for (let i = 0; i < 18; i++) {
       const lvlInfo = await c.eval(`(() => {
         loadLevel(${i});
         state = "play";
@@ -1482,6 +1482,624 @@ async function main() {
       (fly14[1].flyStart - fly14[0].flyStart < 350)
     ) {
       throw new Error("Level 14 Bulldog's Stand (32s) assertion failed!");
+    }
+
+    // Verify Level 15 Mirror Trap Logic (Exact 29s Recording Target)
+    const l15AutoResult = await c.eval(`(async () => {
+      await initTcSounds();
+      if (autoPlayMode) document.getElementById("btn-autoplay-opt").click();
+      document.querySelector('.lvl-card[data-lvl="14"] .lvl-btn').click();
+      const launchGAuto = G.autoPlay;
+      const launchIdx = li;
+      const targetRecMs = L.targetRecMs || 29000;
+      const winHoldMs = L.winHoldMs || 2600;
+      if (GameRecorder.recording) GameRecorder.stop();
+      let cherrySadBlockedStar = false;
+      let sawRetracted = false;
+      let trapClosed = false;
+      let trapOpenedBack = false;
+      const swSeenInFrame = [];
+      const swCaptured = new Set();
+      const flyEvents = {};
+      window.__l15Shots = [];
+      const snap = (tag) => {
+        draw();
+        GameRecorder.renderFrame();
+        window.__l15Shots.push({ t: Math.round(T), tag, dataUrl: GameRecorder.recCv.toDataURL("image/jpeg", 0.72) });
+      };
+      GameRecorder.prepareCanvas();
+      const dt = 30;
+      for (let step = 0; step < 3000 && state === "play"; step++) {
+        update(dt);
+        cam(dt);
+        if (G.p2 && getCharAssetKey("cherry", getHeroEmotionName(G.p2)) === "cherry_sad" && !window.__l15CherrySadShot) {
+          cherrySadBlockedStar = true;
+          window.__l15CherrySadShot = true;
+          snap("cherry_sad_star");
+        }
+        if ((G.saws || []).some(s => s.destroyed) && !sawRetracted) {
+          sawRetracted = true;
+          snap("saw_retracted_trap");
+        }
+        const gTrap = (G.gates || []).find(g => g.id === "gate_trap");
+        if (gTrap && !gTrap.open && !trapClosed) trapClosed = true;
+        if (trapClosed && gTrap && gTrap.open && !trapOpenedBack) {
+          trapOpenedBack = true;
+          snap("cherry_rescued");
+        }
+        (G.switches || []).forEach(sw => {
+          if (sw.active && !swCaptured.has(sw.id)) {
+            swCaptured.add(sw.id);
+            const inFrame = Math.abs(sw.x - camX) <= 3.9 && Math.abs(sw.y - camY) <= 6.2;
+            swSeenInFrame.push({ id: sw.id, t: Math.round(T), inFrame, camX: +camX.toFixed(1), camY: +camY.toFixed(1), x: sw.x, y: sw.y });
+          }
+        });
+        [G.p1, G.p2, G.p3].forEach(h => {
+          if (!h) return;
+          if (h.exitFlyStart && !flyEvents[h.id]) {
+            flyEvents[h.id] = { id: h.id, flyStart: Math.round(h.exitFlyStart), landedAt: null };
+          }
+          if (flyEvents[h.id] && h.escaped && flyEvents[h.id].landedAt == null) {
+            flyEvents[h.id].landedAt = Math.round(T);
+          }
+        });
+      }
+      if (state === "won") {
+        ui();
+        snap("won_all");
+      }
+      if (GameRecorder.recording) GameRecorder.stop();
+      const elapsedSec = Number((G.t / 1000).toFixed(2));
+      return {
+        launchGAuto,
+        launchIdx,
+        targetRecMs,
+        winHoldMs,
+        state,
+        elapsedSec,
+        totalRecordedSecEst: Number((elapsedSec - 0.18 + winHoldMs / 1000).toFixed(2)),
+        score: G.score,
+        totalCoins: L.coins.length,
+        escaped: [G.p1?.escaped, G.p2?.escaped, G.p3?.escaped],
+        deadHeroes: [G.p1, G.p2, G.p3].filter(p => G.dead.has(p.id)).length,
+        cherrySadBlockedStar,
+        sawRetracted,
+        trapClosed,
+        trapOpenedBack,
+        hudKeysWon: {
+          tom: document.querySelector('.ct[data-n="tom"] img')?.dataset.emoKey,
+          cherry: document.querySelector('.ct[data-n="cherry"] img')?.dataset.emoKey,
+          bulldog: document.querySelector('.ct[data-n="bulldog"] img')?.dataset.emoKey
+        },
+        swSeenInFrame,
+        bossStates: (G.bosses || []).map(b => ({ id: b.id, hp: b.hp, dead: b.dead, awake: b.awake })),
+        orderedFly: Object.values(flyEvents).sort((a, b) => a.flyStart - b.flyStart),
+        shotCount: window.__l15Shots.length
+      };
+    })()`);
+    for (let idx = 0; idx < (l15AutoResult.shotCount || 0); idx++) {
+      const s = await c.eval(`window.__l15Shots[${idx}]`);
+      if (s && s.dataUrl) {
+        const b64 = s.dataUrl.split(",")[1];
+        fs.writeFileSync(`C:/Users/katta/.gemini/antigravity/brain/c2be85bd-3af4-4ab7-a6e9-b6613e7ab5fa/scratch/l15_${idx}_${s.tag}_${s.t}ms.jpg`, Buffer.from(b64, "base64"));
+      }
+    }
+    delete l15AutoResult.shotCount;
+    console.log("Level 15 Mirror Trap Logic (29s) Result:", JSON.stringify(l15AutoResult, null, 2));
+    const fly15 = l15AutoResult.orderedFly || [];
+    if (
+      !l15AutoResult.launchGAuto ||
+      l15AutoResult.launchIdx !== 14 ||
+      l15AutoResult.state !== "won" ||
+      Math.abs(l15AutoResult.totalRecordedSecEst - 29.0) > 0.35 ||
+      l15AutoResult.score !== 10 ||
+      !l15AutoResult.escaped.every(Boolean) ||
+      l15AutoResult.deadHeroes !== 0 ||
+      !l15AutoResult.cherrySadBlockedStar ||
+      !l15AutoResult.sawRetracted ||
+      !l15AutoResult.trapClosed ||
+      !l15AutoResult.trapOpenedBack ||
+      l15AutoResult.hudKeysWon.tom !== "tom_happy" ||
+      l15AutoResult.hudKeysWon.cherry !== "cherry_happy" ||
+      l15AutoResult.hudKeysWon.bulldog !== "bulldog_happy" ||
+      (l15AutoResult.swSeenInFrame || []).length !== 5 ||
+      !l15AutoResult.swSeenInFrame.every(s => s.inFrame) ||
+      !l15AutoResult.bossStates.every(b => b.dead && b.awake) ||
+      fly15.length !== 3 ||
+      (fly15[1].flyStart - fly15[0].flyStart < 350) ||
+      (fly15[2].flyStart - fly15[1].flyStart < 350)
+    ) {
+      throw new Error("Level 15 Mirror Trap Logic assertion failed!");
+    }
+
+    // Verify Level 16 Cyber Logic Gauntlet (Exact 40s Recording Target)
+    const l16AutoResult = await c.eval(`(async () => {
+      await initTcSounds();
+      if (autoPlayMode) document.getElementById("btn-autoplay-opt").click();
+      document.querySelector('.lvl-card[data-lvl="15"] .lvl-btn').click();
+      const launchGAuto = G.autoPlay;
+      const launchIdx = li;
+      const targetRecMs = L.targetRecMs || 40000;
+      const winHoldMs = L.winHoldMs || 3000;
+      if (GameRecorder.recording) GameRecorder.stop();
+      let cherrySadBlockedStar = false;
+      let cherryBubbleSawPassed = false;
+      let sawRetracted = false;
+      let trapClosed = false;
+      let trapOpenedBack = false;
+      let bulldogDiedFighting = false;
+      let bulldogDeathFlyActive = false;
+      let bulldogDeathLanded = false;
+      const bulldogDeathSamples = [];
+      const swSeenInFrame = [];
+      const swCaptured = new Set();
+      const flyEvents = {};
+      window.__l16Shots = [];
+      const snap = (tag) => {
+        draw();
+        GameRecorder.renderFrame();
+        window.__l16Shots.push({ t: Math.round(T), tag, dataUrl: GameRecorder.recCv.toDataURL("image/jpeg", 0.72) });
+      };
+      GameRecorder.prepareCanvas();
+      const dt = 30;
+      for (let step = 0; step < 3500 && state === "play"; step++) {
+        update(dt);
+        cam(dt);
+        if (G.p2 && !G.dead.has("cherry") && getCharAssetKey("cherry", getHeroEmotionName(G.p2)) === "cherry_sad" && !window.__l16CherrySadShot) {
+          cherrySadBlockedStar = true;
+          window.__l16CherrySadShot = true;
+          snap("cherry_sad_star");
+        }
+        if (G.p2 && G.p2.i >= 3 && G.p2.j === 3 && T < G.p2.shield && !cherryBubbleSawPassed) {
+          cherryBubbleSawPassed = true;
+          snap("cherry_shield_saw");
+        }
+        if ((G.saws || []).some(s => s.destroyed) && !sawRetracted) sawRetracted = true;
+        const gTrap = (G.gates || []).find(g => g.id === "gate_trap");
+        if (gTrap && !gTrap.open && !trapClosed) trapClosed = true;
+        if (trapClosed && gTrap && gTrap.open && !trapOpenedBack) {
+          trapOpenedBack = true;
+          snap("cherry_trap_freed");
+        }
+        if (G.dead.has("bulldog") && !bulldogDiedFighting) {
+          bulldogDiedFighting = true;
+          ui();
+          bulldogDeathFlyActive = Boolean(G.p3 && G.p3.deathFlyStart && !G.p3.deathBadgeReady);
+        }
+        if (G.p3 && G.dead.has("bulldog") && G.p3.deathFlyStart && !G.p3.deathBadgeReady && GameRecorder.layout) {
+          const lay = GameRecorder.layout;
+          const dst = lay.slots.find(sl => sl.kind === "fr" && sl.id === "bulldog");
+          if (dst) {
+            const src = G.p3.deathFlySrc || pos(G.p3);
+            const sx = lay.pad + (((src[0] - camX) * B + cw / 2) / cw) * lay.stageW;
+            const sy = lay.stageY + (((src[1] - camY) * B + ch / 2) / ch) * lay.stageH;
+            const sW = ((B * 1.95 * 1.48) / cw) * lay.stageW;
+            const pose = computeCastFlyPose(sx, sy, sW, dst.x + lay.castW / 2, dst.y + lay.castH / 2, lay.castW, G.p3.deathFlyStart, G.p3.deathFlyDur, lay.s, 0.68);
+            bulldogDeathSamples.push({ u: +pose.u.toFixed(2), y: Math.round(pose.y), size: Math.round(pose.size), brandY: Math.round(lay.brandY) });
+          }
+          if ((T - G.p3.deathFlyStart) >= 240 && !window.__l16DeathFlyMid) {
+            window.__l16DeathFlyMid = true;
+            ui();
+            snap("bulldog_death_fly_top");
+          }
+        }
+        if (G.p3 && G.p3.deathBadgeReady && !bulldogDeathLanded) bulldogDeathLanded = true;
+        (G.switches || []).forEach(sw => {
+          if (sw.active && !swCaptured.has(sw.id)) {
+            swCaptured.add(sw.id);
+            const inFrame = Math.abs(sw.x - camX) <= 3.9 && Math.abs(sw.y - camY) <= 6.2;
+            swSeenInFrame.push({ id: sw.id, t: Math.round(T), inFrame, camX: +camX.toFixed(1), camY: +camY.toFixed(1), x: sw.x, y: sw.y });
+          }
+        });
+        [G.p1, G.p2].forEach(h => {
+          if (!h) return;
+          if (h.exitFlyStart && !flyEvents[h.id]) {
+            flyEvents[h.id] = { id: h.id, flyStart: Math.round(h.exitFlyStart), landedAt: null };
+          }
+          if (flyEvents[h.id] && h.escaped && flyEvents[h.id].landedAt == null) {
+            flyEvents[h.id].landedAt = Math.round(T);
+          }
+        });
+      }
+      if (state === "won") {
+        ui();
+        snap("won_survivors");
+      }
+      if (GameRecorder.recording) GameRecorder.stop();
+      const elapsedSec = Number((G.t / 1000).toFixed(2));
+      return {
+        launchGAuto,
+        launchIdx,
+        targetRecMs,
+        winHoldMs,
+        state,
+        elapsedSec,
+        totalRecordedSecEst: Number((elapsedSec - 0.18 + winHoldMs / 1000).toFixed(2)),
+        score: G.score,
+        totalCoins: L.coins.length,
+        escaped: [G.p1?.escaped, G.p2?.escaped, G.p3?.escaped],
+        deadHeroes: [G.p1, G.p2, G.p3].filter(p => G.dead.has(p.id)).map(p => p.id),
+        cherrySadBlockedStar,
+        cherryBubbleSawPassed,
+        sawRetracted,
+        trapClosed,
+        trapOpenedBack,
+        bulldogDiedFighting,
+        bulldogDeathFlyActive,
+        bulldogDeathLanded,
+        bulldogRedCrossOnWonCard: document.querySelector('.ct[data-n="bulldog"]')?.classList.contains("dead"),
+        bulldogDeathShrinkOk: bulldogDeathSamples.length >= 2 && bulldogDeathSamples[bulldogDeathSamples.length - 1].size < bulldogDeathSamples[0].size && bulldogDeathSamples[bulldogDeathSamples.length - 1].y < bulldogDeathSamples[0].y,
+        hudKeysWon: {
+          tom: document.querySelector('.ct[data-n="tom"] img')?.dataset.emoKey,
+          cherry: document.querySelector('.ct[data-n="cherry"] img')?.dataset.emoKey,
+          bulldog: document.querySelector('.ct[data-n="bulldog"] img')?.dataset.emoKey
+        },
+        swSeenInFrame,
+        bossStates: (G.bosses || []).map(b => ({ id: b.id, hp: b.hp, dead: b.dead, awake: b.awake })),
+        orderedFly: Object.values(flyEvents).sort((a, b) => a.flyStart - b.flyStart),
+        shotCount: window.__l16Shots.length
+      };
+    })()`);
+    for (let idx = 0; idx < (l16AutoResult.shotCount || 0); idx++) {
+      const s = await c.eval(`window.__l16Shots[${idx}]`);
+      if (s && s.dataUrl) {
+        const b64 = s.dataUrl.split(",")[1];
+        fs.writeFileSync(`C:/Users/katta/.gemini/antigravity/brain/c2be85bd-3af4-4ab7-a6e9-b6613e7ab5fa/scratch/l16_${idx}_${s.tag}_${s.t}ms.jpg`, Buffer.from(b64, "base64"));
+      }
+    }
+    delete l16AutoResult.shotCount;
+    console.log("Level 16 Cyber Logic Gauntlet (40s) Result:", JSON.stringify(l16AutoResult, null, 2));
+    const fly16 = l16AutoResult.orderedFly || [];
+    if (
+      !l16AutoResult.launchGAuto ||
+      l16AutoResult.launchIdx !== 15 ||
+      l16AutoResult.state !== "won" ||
+      Math.abs(l16AutoResult.totalRecordedSecEst - 40.0) > 0.45 ||
+      l16AutoResult.score !== 10 ||
+      !l16AutoResult.cherrySadBlockedStar ||
+      !l16AutoResult.cherryBubbleSawPassed ||
+      !l16AutoResult.sawRetracted ||
+      !l16AutoResult.trapClosed ||
+      !l16AutoResult.trapOpenedBack ||
+      !l16AutoResult.bulldogDiedFighting ||
+      !l16AutoResult.bulldogDeathFlyActive ||
+      !l16AutoResult.bulldogDeathLanded ||
+      !l16AutoResult.bulldogRedCrossOnWonCard ||
+      !l16AutoResult.bulldogDeathShrinkOk ||
+      l16AutoResult.deadHeroes.length !== 1 ||
+      l16AutoResult.deadHeroes[0] !== "bulldog" ||
+      l16AutoResult.escaped[0] !== true ||
+      l16AutoResult.escaped[1] !== true ||
+      l16AutoResult.escaped[2] === true ||
+      l16AutoResult.hudKeysWon.tom !== "tom_happy" ||
+      l16AutoResult.hudKeysWon.cherry !== "cherry_happy" ||
+      l16AutoResult.hudKeysWon.bulldog !== "bulldog_crying" ||
+      (l16AutoResult.swSeenInFrame || []).length !== 6 ||
+      !l16AutoResult.swSeenInFrame.every(s => s.inFrame) ||
+      !l16AutoResult.bossStates.every(b => b.dead && b.awake) ||
+      fly16.length !== 2 ||
+      (fly16[1].flyStart - fly16[0].flyStart < 350)
+    ) {
+      throw new Error("Level 16 Cyber Logic Gauntlet assertion failed!");
+    }
+
+    // Verify Level 17 Serpentine Sacrifice (Exact 27s | 5x9 Grid | Tom Dies Fighting -> Big tom_sad_cry Death-Fly | Bulldog & Cherry Escape)
+    const l17AutoResult = await c.eval(`(async () => {
+      await initTcSounds();
+      if (autoPlayMode) document.getElementById("btn-autoplay-opt").click();
+      document.querySelector('.lvl-card[data-lvl="16"] .lvl-btn').click();
+      const launchGAuto = G.autoPlay;
+      const launchIdx = li;
+      const gridW = L.W, gridH = L.H;
+      const targetRecMs = L.targetRecMs || 27000;
+      const winHoldMs = L.winHoldMs || 2400;
+      if (GameRecorder.recording) GameRecorder.stop();
+      let cherrySadBlockedStar = false;
+      let sawRetracted = false;
+      let tomDiedFighting = false;
+      let tomDeathFlyActive = false;
+      let tomDeathLanded = false;
+      const tomDeathSamples = [];
+      const swSeenInFrame = [];
+      const swCaptured = new Set();
+      const flyEvents = {};
+      window.__l17Shots = [];
+      const snap = (tag) => {
+        draw();
+        GameRecorder.renderFrame();
+        window.__l17Shots.push({ t: Math.round(T), tag, dataUrl: GameRecorder.recCv.toDataURL("image/jpeg", 0.72) });
+      };
+      GameRecorder.prepareCanvas();
+      const dt = 30;
+      for (let step = 0; step < 3000 && state === "play"; step++) {
+        update(dt);
+        cam(dt);
+        if (G.p2 && !G.dead.has("cherry") && getCharAssetKey("cherry", getHeroEmotionName(G.p2)) === "cherry_sad" && !window.__l17CherrySadShot) {
+          cherrySadBlockedStar = true;
+          window.__l17CherrySadShot = true;
+          snap("cherry_sad_star");
+        }
+        if ((G.saws || []).some(s => s.destroyed) && !sawRetracted) sawRetracted = true;
+        if (G.dead.has("tom") && !tomDiedFighting) {
+          tomDiedFighting = true;
+          ui();
+          tomDeathFlyActive = Boolean(G.p1 && G.p1.deathFlyStart && !G.p1.deathBadgeReady);
+        }
+        if (G.p1 && G.dead.has("tom") && G.p1.deathFlyStart && !G.p1.deathBadgeReady && GameRecorder.layout) {
+          const lay = GameRecorder.layout;
+          const dst = lay.slots.find(sl => sl.kind === "fr" && sl.id === "tom");
+          if (dst) {
+            const src = G.p1.deathFlySrc || pos(G.p1);
+            const sx = lay.pad + (((src[0] - camX) * B + cw / 2) / cw) * lay.stageW;
+            const sy = lay.stageY + (((src[1] - camY) * B + ch / 2) / ch) * lay.stageH;
+            const sW = ((B * 1.95 * 1.48) / cw) * lay.stageW;
+            const pose = computeCastFlyPose(sx, sy, sW, dst.x + lay.castW / 2, dst.y + lay.castH / 2, lay.castW, G.p1.deathFlyStart, G.p1.deathFlyDur, lay.s, 0.68);
+            tomDeathSamples.push({ u: +pose.u.toFixed(2), y: Math.round(pose.y), size: Math.round(pose.size), brandY: Math.round(lay.brandY) });
+          }
+          if ((T - G.p1.deathFlyStart) >= 240 && !window.__l17DeathFlyMid) {
+            window.__l17DeathFlyMid = true;
+            ui();
+            snap("tom_death_fly_top");
+          }
+        }
+        if (G.p1 && G.p1.deathBadgeReady && !tomDeathLanded) tomDeathLanded = true;
+        (G.switches || []).forEach(sw => {
+          if (sw.active && !swCaptured.has(sw.id)) {
+            swCaptured.add(sw.id);
+            const inFrame = Math.abs(sw.x - camX) <= 3.9 && Math.abs(sw.y - camY) <= 6.2;
+            swSeenInFrame.push({ id: sw.id, t: Math.round(T), inFrame, camX: +camX.toFixed(1), camY: +camY.toFixed(1), x: sw.x, y: sw.y });
+          }
+        });
+        [G.p2, G.p3].forEach(h => {
+          if (!h) return;
+          if (h.exitFlyStart && !flyEvents[h.id]) {
+            flyEvents[h.id] = { id: h.id, flyStart: Math.round(h.exitFlyStart), landedAt: null };
+          }
+          if (flyEvents[h.id] && h.escaped && flyEvents[h.id].landedAt == null) {
+            flyEvents[h.id].landedAt = Math.round(T);
+          }
+        });
+      }
+      if (state === "won") {
+        ui();
+        snap("won_tom_fallen");
+      }
+      if (GameRecorder.recording) GameRecorder.stop();
+      const elapsedSec = Number((G.t / 1000).toFixed(2));
+      return {
+        launchGAuto,
+        launchIdx,
+        gridW,
+        gridH,
+        targetRecMs,
+        winHoldMs,
+        state,
+        elapsedSec,
+        totalRecordedSecEst: Number((elapsedSec - 0.18 + winHoldMs / 1000).toFixed(2)),
+        score: G.score,
+        totalCoins: L.coins.length,
+        escaped: [G.p1?.escaped, G.p2?.escaped, G.p3?.escaped],
+        deadHeroes: [G.p1, G.p2, G.p3].filter(p => G.dead.has(p.id)).map(p => p.id),
+        cherrySadBlockedStar,
+        sawRetracted,
+        tomDiedFighting,
+        tomDeathFlyActive,
+        tomDeathLanded,
+        tomRedCrossOnWonCard: document.querySelector('.ct[data-n="tom"]')?.classList.contains("dead"),
+        tomDeathShrinkOk: tomDeathSamples.length >= 2 && tomDeathSamples[tomDeathSamples.length - 1].size < tomDeathSamples[0].size && tomDeathSamples[tomDeathSamples.length - 1].y < tomDeathSamples[0].y,
+        hudKeysWon: {
+          tom: document.querySelector('.ct[data-n="tom"] img')?.dataset.emoKey,
+          cherry: document.querySelector('.ct[data-n="cherry"] img')?.dataset.emoKey,
+          bulldog: document.querySelector('.ct[data-n="bulldog"] img')?.dataset.emoKey
+        },
+        swSeenInFrame,
+        bossStates: (G.bosses || []).map(b => ({ id: b.id, hp: b.hp, dead: b.dead, awake: b.awake })),
+        orderedFly: Object.values(flyEvents).sort((a, b) => a.flyStart - b.flyStart),
+        shotCount: window.__l17Shots.length
+      };
+    })()`);
+    for (let idx = 0; idx < (l17AutoResult.shotCount || 0); idx++) {
+      const s = await c.eval(`window.__l17Shots[${idx}]`);
+      if (s && s.dataUrl) {
+        const b64 = s.dataUrl.split(",")[1];
+        fs.writeFileSync(`C:/Users/katta/.gemini/antigravity/brain/c2be85bd-3af4-4ab7-a6e9-b6613e7ab5fa/scratch/l17_${idx}_${s.tag}_${s.t}ms.jpg`, Buffer.from(b64, "base64"));
+      }
+    }
+    delete l17AutoResult.shotCount;
+    console.log("Level 17 Serpentine Sacrifice (27s) Result:", JSON.stringify(l17AutoResult, null, 2));
+    const fly17 = l17AutoResult.orderedFly || [];
+    if (
+      !l17AutoResult.launchGAuto ||
+      l17AutoResult.launchIdx !== 16 ||
+      l17AutoResult.gridW !== 16 ||
+      l17AutoResult.gridH !== 28 ||
+      l17AutoResult.state !== "won" ||
+      Math.abs(l17AutoResult.totalRecordedSecEst - 27.0) > 0.45 ||
+      l17AutoResult.score !== 10 ||
+      !l17AutoResult.cherrySadBlockedStar ||
+      !l17AutoResult.sawRetracted ||
+      !l17AutoResult.tomDiedFighting ||
+      !l17AutoResult.tomDeathFlyActive ||
+      !l17AutoResult.tomDeathLanded ||
+      !l17AutoResult.tomRedCrossOnWonCard ||
+      !l17AutoResult.tomDeathShrinkOk ||
+      l17AutoResult.deadHeroes.length !== 1 ||
+      l17AutoResult.deadHeroes[0] !== "tom" ||
+      l17AutoResult.escaped[0] === true ||
+      l17AutoResult.escaped[1] !== true ||
+      l17AutoResult.escaped[2] !== true ||
+      l17AutoResult.hudKeysWon.tom !== "tom_sad_cry" ||
+      l17AutoResult.hudKeysWon.cherry !== "cherry_happy" ||
+      l17AutoResult.hudKeysWon.bulldog !== "bulldog_happy" ||
+      (l17AutoResult.swSeenInFrame || []).length !== 5 ||
+      !l17AutoResult.swSeenInFrame.every(s => s.inFrame) ||
+      !l17AutoResult.bossStates.every(b => b.dead && b.awake) ||
+      fly17.length !== 2 ||
+      (fly17[1].flyStart - fly17[0].flyStart < 350)
+    ) {
+      throw new Error("Level 17 Serpentine Sacrifice (27s) assertion failed!");
+    }
+
+    // Verify Level 18 Final Lone Survivor (Exact 30s | 7x9 Reverse-Z | BOTH Bulldog & Cherry Die -> Lone Survivor Tom Escapes)
+    const l18AutoResult = await c.eval(`(async () => {
+      await initTcSounds();
+      if (autoPlayMode) document.getElementById("btn-autoplay-opt").click();
+      document.querySelector('.lvl-card[data-lvl="17"] .lvl-btn').click();
+      const launchGAuto = G.autoPlay;
+      const launchIdx = li;
+      const gridW = L.W, gridH = L.H;
+      const targetRecMs = L.targetRecMs || 30000;
+      const winHoldMs = L.winHoldMs || 2600;
+      if (GameRecorder.recording) GameRecorder.stop();
+      let cherrySadBlockedStar = false;
+      let bulldogDiedFighting = false;
+      let cherryDiedFighting = false;
+      let bulldogDeathFlyActive = false;
+      let cherryDeathFlyActive = false;
+      let bulldogDeathLanded = false;
+      let cherryDeathLanded = false;
+      const swSeenInFrame = [];
+      const swCaptured = new Set();
+      const flyEvents = {};
+      window.__l18Shots = [];
+      const snap = (tag) => {
+        draw();
+        GameRecorder.renderFrame();
+        window.__l18Shots.push({ t: Math.round(T), tag, dataUrl: GameRecorder.recCv.toDataURL("image/jpeg", 0.72) });
+      };
+      GameRecorder.prepareCanvas();
+      const dt = 30;
+      for (let step = 0; step < 3000 && state === "play"; step++) {
+        update(dt);
+        cam(dt);
+        if (G.p2 && !G.dead.has("cherry") && getCharAssetKey("cherry", getHeroEmotionName(G.p2)) === "cherry_sad" && !window.__l18CherrySadShot) {
+          cherrySadBlockedStar = true;
+          window.__l18CherrySadShot = true;
+          snap("cherry_sad_star");
+        }
+        if (G.dead.has("bulldog") && !bulldogDiedFighting) {
+          bulldogDiedFighting = true;
+          ui();
+          bulldogDeathFlyActive = Boolean(G.p3 && G.p3.deathFlyStart && !G.p3.deathBadgeReady);
+        }
+        if (G.p3 && G.dead.has("bulldog") && G.p3.deathFlyStart && !G.p3.deathBadgeReady && (T - G.p3.deathFlyStart) >= 240 && !window.__l18BulldogFlyMid) {
+          window.__l18BulldogFlyMid = true;
+          ui();
+          snap("bulldog_death_fly");
+        }
+        if (G.p3 && G.p3.deathBadgeReady && !bulldogDeathLanded) bulldogDeathLanded = true;
+
+        if (G.dead.has("cherry") && !cherryDiedFighting) {
+          cherryDiedFighting = true;
+          ui();
+          cherryDeathFlyActive = Boolean(G.p2 && G.p2.deathFlyStart && !G.p2.deathBadgeReady);
+        }
+        if (G.p2 && G.dead.has("cherry") && G.p2.deathFlyStart && !G.p2.deathBadgeReady && (T - G.p2.deathFlyStart) >= 240 && !window.__l18CherryFlyMid) {
+          window.__l18CherryFlyMid = true;
+          ui();
+          snap("cherry_death_fly");
+        }
+        if (G.p2 && G.p2.deathBadgeReady && !cherryDeathLanded) cherryDeathLanded = true;
+
+        (G.switches || []).forEach(sw => {
+          if (sw.active && !swCaptured.has(sw.id)) {
+            swCaptured.add(sw.id);
+            const inFrame = Math.abs(sw.x - camX) <= 3.9 && Math.abs(sw.y - camY) <= 6.2;
+            swSeenInFrame.push({ id: sw.id, t: Math.round(T), inFrame, camX: +camX.toFixed(1), camY: +camY.toFixed(1), x: sw.x, y: sw.y });
+          }
+        });
+        if (G.p1) {
+          if (G.p1.exitFlyStart && !flyEvents[G.p1.id]) {
+            flyEvents[G.p1.id] = { id: G.p1.id, flyStart: Math.round(G.p1.exitFlyStart), landedAt: null };
+          }
+          if (flyEvents[G.p1.id] && G.p1.escaped && flyEvents[G.p1.id].landedAt == null) {
+            flyEvents[G.p1.id].landedAt = Math.round(T);
+          }
+        }
+      }
+      if (state === "won") {
+        ui();
+        snap("won_solo_tom");
+      }
+      if (GameRecorder.recording) GameRecorder.stop();
+      const elapsedSec = Number((G.t / 1000).toFixed(2));
+      return {
+        launchGAuto,
+        launchIdx,
+        gridW,
+        gridH,
+        targetRecMs,
+        winHoldMs,
+        state,
+        elapsedSec,
+        totalRecordedSecEst: Number((elapsedSec - 0.18 + winHoldMs / 1000).toFixed(2)),
+        score: G.score,
+        totalCoins: L.coins.length,
+        escaped: [G.p1?.escaped, G.p2?.escaped, G.p3?.escaped],
+        deadHeroes: [G.p1, G.p2, G.p3].filter(p => G.dead.has(p.id)).map(p => p.id),
+        cherrySadBlockedStar,
+        bulldogDiedFighting,
+        cherryDiedFighting,
+        bulldogDeathFlyActive,
+        cherryDeathFlyActive,
+        bulldogDeathLanded,
+        cherryDeathLanded,
+        bulldogRedCrossOnWonCard: document.querySelector('.ct[data-n="bulldog"]')?.classList.contains("dead"),
+        cherryRedCrossOnWonCard: document.querySelector('.ct[data-n="cherry"]')?.classList.contains("dead"),
+        hudKeysWon: {
+          tom: document.querySelector('.ct[data-n="tom"] img')?.dataset.emoKey,
+          cherry: document.querySelector('.ct[data-n="cherry"] img')?.dataset.emoKey,
+          bulldog: document.querySelector('.ct[data-n="bulldog"] img')?.dataset.emoKey
+        },
+        swSeenInFrame,
+        bossStates: (G.bosses || []).map(b => ({ id: b.id, hp: b.hp, dead: b.dead, awake: b.awake })),
+        orderedFly: Object.values(flyEvents).sort((a, b) => a.flyStart - b.flyStart),
+        shotCount: window.__l18Shots.length
+      };
+    })()`);
+    for (let idx = 0; idx < (l18AutoResult.shotCount || 0); idx++) {
+      const s = await c.eval(`window.__l18Shots[${idx}]`);
+      if (s && s.dataUrl) {
+        const b64 = s.dataUrl.split(",")[1];
+        fs.writeFileSync(`C:/Users/katta/.gemini/antigravity/brain/c2be85bd-3af4-4ab7-a6e9-b6613e7ab5fa/scratch/l18_${idx}_${s.tag}_${s.t}ms.jpg`, Buffer.from(b64, "base64"));
+      }
+    }
+    delete l18AutoResult.shotCount;
+    console.log("Level 18 Final Lone Survivor (30s) Result:", JSON.stringify(l18AutoResult, null, 2));
+    const fly18 = l18AutoResult.orderedFly || [];
+    if (
+      !l18AutoResult.launchGAuto ||
+      l18AutoResult.launchIdx !== 17 ||
+      l18AutoResult.gridW !== 22 ||
+      l18AutoResult.gridH !== 28 ||
+      l18AutoResult.state !== "won" ||
+      Math.abs(l18AutoResult.totalRecordedSecEst - 30.0) > 0.45 ||
+      l18AutoResult.score !== 10 ||
+      !l18AutoResult.cherrySadBlockedStar ||
+      !l18AutoResult.bulldogDiedFighting ||
+      !l18AutoResult.cherryDiedFighting ||
+      !l18AutoResult.bulldogDeathFlyActive ||
+      !l18AutoResult.cherryDeathFlyActive ||
+      !l18AutoResult.bulldogDeathLanded ||
+      !l18AutoResult.cherryDeathLanded ||
+      !l18AutoResult.bulldogRedCrossOnWonCard ||
+      !l18AutoResult.cherryRedCrossOnWonCard ||
+      l18AutoResult.deadHeroes.length !== 2 ||
+      !l18AutoResult.deadHeroes.includes("cherry") ||
+      !l18AutoResult.deadHeroes.includes("bulldog") ||
+      l18AutoResult.escaped[0] !== true ||
+      l18AutoResult.escaped[1] === true ||
+      l18AutoResult.escaped[2] === true ||
+      l18AutoResult.hudKeysWon.tom !== "tom_happy" ||
+      l18AutoResult.hudKeysWon.cherry !== "cherry_sad" ||
+      l18AutoResult.hudKeysWon.bulldog !== "bulldog_crying" ||
+      (l18AutoResult.swSeenInFrame || []).length !== 3 ||
+      !l18AutoResult.swSeenInFrame.every(s => s.inFrame) ||
+      !l18AutoResult.bossStates.every(b => b.dead && b.awake) ||
+      fly18.length !== 1 ||
+      fly18[0].id !== "tom"
+    ) {
+      throw new Error("Level 18 Final Lone Survivor (30s) assertion failed!");
     }
   });
   console.log("ALL BROWSER VERIFICATIONS PASSED!");
