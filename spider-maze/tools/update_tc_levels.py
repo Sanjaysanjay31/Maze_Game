@@ -2994,6 +2994,368 @@ def main():
     else:
         levels.append(l18)
 
+    # ------------------------------------------------------------------
+    # LEVEL 19 (6x11 Twin-Switchback Grid | Theme=blue | Crimson Betrayal - Exact 38s)
+    # All 3 Villains (Red Fox, Black Fox, Buffalo) + Asymmetric Corners:
+    # Bulldog [0,0], Tom [5,0], Cherry caged left [0,2], Exit bottom-right [5,10].
+    # Beats: Cherry blocked-star sad -> Tom laser zap + shield charge + Bubble heal ->
+    # Tom vs Red Fox 1v1 -> Cherry shielded saw crossing + betrayal trap -> Bulldog rescue ->
+    # Cherry confronts & clears dir="h" sp_mid -> Tom sacrifices vs Black Fox (tom_sad_cry Death-Fly) ->
+    # Bulldog avenges Black Fox -> Bulldog sacrifices vs Buffalo (bulldog_crying Death-Fly) ->
+    # Lone Survivor Cherry avenges Buffalo, confronts & clears dir="h" sp_exit, escapes solo!
+    # targetRecMs=38000
+    # ------------------------------------------------------------------
+    cw19, ch19 = 6, 11
+    w19 = 3 * cw19 + 1   # 19
+    h19 = 3 * ch19 + 1   # 34
+    wg19 = [["1"] * w19 for _ in range(h19)]
+    l19_edges = [
+        # --- ZONE 1 (Rows 0-2): Isolated Tom right wing + Bulldog/Cherry upper wing ---
+        ((5, 0), (5, 1)), ((4, 1), (5, 1)), ((5, 1), (5, 2)), ((5, 2), (5, 3)),
+        ((0, 0), (1, 0)), ((1, 0), (2, 0)), ((2, 0), (3, 0)), ((3, 0), (4, 0)),
+        ((1, 0), (1, 1)), ((0, 1), (1, 1)), ((1, 1), (2, 1)), ((2, 1), (3, 1)),
+        ((2, 1), (2, 2)), ((0, 2), (1, 2)), ((1, 2), (2, 2)), ((2, 2), (3, 2)), ((3, 2), (4, 2)),
+        ((4, 2), (4, 3)),
+        # --- ZONE 2 (Rows 3-5): Red Fox (2,3), Shield #2 (3,4), Saw + Betrayal Trap (0..1,3), Rescue (2,4), dir="h" sp_mid (2,5) ---
+        ((4, 3), (5, 3)), ((3, 3), (4, 3)), ((2, 3), (3, 3)), ((1, 3), (2, 3)), ((0, 3), (1, 3)),
+        ((3, 3), (3, 4)), ((2, 3), (2, 4)),
+        ((1, 4), (2, 4)), ((0, 4), (1, 4)), ((1, 4), (1, 5)),
+        ((0, 5), (1, 5)), ((1, 5), (2, 5)), ((2, 5), (3, 5)), ((3, 5), (4, 5)), ((4, 5), (5, 5)),
+        ((5, 4), (5, 5)), ((4, 4), (5, 4)),
+        ((5, 5), (5, 6)),
+        # --- ZONE 3 (Rows 6-7): Black Fox (1,6), Shield #3 (5,7), Bomb #1 (3,7) ---
+        ((4, 6), (5, 6)), ((3, 6), (4, 6)), ((2, 6), (3, 6)), ((1, 6), (2, 6)), ((0, 6), (1, 6)),
+        ((0, 6), (0, 7)), ((5, 6), (5, 7)), ((3, 6), (3, 7)),
+        ((1, 6), (1, 7)), ((1, 7), (2, 7)), ((2, 7), (2, 8)),
+        # --- ZONE 4 (Rows 8-10): Shield #4 (0,8), Bomb #2 (4,8), Buffalo (2,9), sw_exit (3,9), dir="h" sp_exit (4,10), Exit (5,10) ---
+        ((1, 8), (2, 8)), ((0, 8), (1, 8)), ((2, 8), (3, 8)), ((3, 8), (4, 8)), ((4, 8), (5, 8)), ((4, 7), (4, 8)),
+        ((2, 8), (2, 9)), ((1, 9), (2, 9)), ((0, 9), (1, 9)),
+        ((2, 9), (2, 10)), ((1, 10), (2, 10)), ((0, 10), (1, 10)),
+        ((2, 10), (3, 10)), ((3, 9), (3, 10)), ((3, 10), (4, 10)), ((4, 10), (5, 10)),
+        ((5, 9), (5, 10)), ((4, 9), (5, 9))
+    ]
+    for c1, c2 in l19_edges:
+        open_doorway(wg19, cw19, ch19, c1, c2)
+
+    l19 = {
+        "name": "Level 19: Crimson Betrayal (38s)",
+        "W": w19,
+        "H": h19,
+        "theme": "blue",
+        "alwaysAuto": True,
+        "exitFly": True,
+        "deathFly": True,
+        "winHoldMs": 2600,
+        "targetRecMs": 38000,
+        "start": [5, 0],
+        "start2": [0, 2],
+        "start3": [0, 0],
+        "hero3": "bulldog",
+        "exit": [5, 10],
+        "walls": ["".join(r) for r in wg19],
+        "cast": {
+            "friends": ["tom", "cherry", "bulldog"],
+            "enemies": ["redfox", "blackfox", "buffalo"]
+        },
+        "enemies": [
+            {
+                "id": "redfox",
+                "name": "Red Fox",
+                "x": 8,
+                "y": 11,
+                "speed": 1.85,
+                "hp": 1,
+                "waitForFrame": True,
+                "bounds": [7.5, 10.6, 8.6, 11.4],
+                "waypoints": [[7.8, 10.8], [8.4, 11], [7.8, 11.3]]
+            },
+            {
+                "id": "blackfox",
+                "name": "Black Fox",
+                "x": 5,
+                "y": 20,
+                "speed": 1.9,
+                "hp": 3,
+                "waitForFrame": True,
+                "bounds": [4.6, 19.6, 5.6, 20.6],
+                "waypoints": [[4.8, 19.8], [5.4, 20], [4.8, 20.5]]
+            },
+            {
+                "id": "buffalo",
+                "name": "Buffalo",
+                "x": 8,
+                "y": 29,
+                "speed": 1.85,
+                "hp": 3,
+                "waitForFrame": True,
+                "bounds": [7.5, 28.5, 8.7, 29.5],
+                "waypoints": [[7.8, 28.7], [8.5, 29], [7.8, 29.4]]
+            }
+        ],
+        "bubbles": [[14, 11]],
+        "shields": [[14, 5], [11, 14], [17, 23], [2, 26]],
+        "bombs": [[11, 23], [14, 26]],
+        "saws": [[2, 11, 5, 11, "saw_mid"]],
+        "wsaws": [],
+        "lasers": [[17, 8, "h", "laser_top"]],
+        "coins": [
+            [5, 8],
+            [8, 5],
+            [11, 8],
+            [5, 11],
+            [5, 14],
+            [14, 17],
+            [11, 20],
+            [5, 23],
+            [5, 26],
+            [11, 32]
+        ],
+        "gates": [
+            {"id": "gate_star", "blocks": [[3, 7], [3, 8]], "open": False, "label": "STAR LOCK"},
+            {"id": "gate_bridge", "blocks": [[13, 9], [14, 9]], "open": False, "label": "BRIDGE GATE"},
+            {"id": "gate_trap", "blocks": [[6, 10], [6, 11]], "open": True, "initialOpen": True, "label": "TRAP GATE"}
+        ],
+        "switches": [
+            {
+                "id": "sw_star_gate",
+                "hero": "bulldog",
+                "x": 11,
+                "y": 2,
+                "side": "top",
+                "color": "#00e676",
+                "targets": ["gate_star"],
+                "msg": "Green Switch! Bulldog Unlocked Cherry's Star!"
+            },
+            {
+                "id": "sw_bridge",
+                "hero": "tom",
+                "x": 17,
+                "y": 11,
+                "side": "bottom",
+                "color": "#00e676",
+                "targets": ["gate_bridge", "laser_top"],
+                "msg": "Green Switch! Tom Opened the Bridge & Shut Off Laser!"
+            },
+            {
+                "id": "sw_trap",
+                "hero": "cherry",
+                "x": 2,
+                "y": 11,
+                "side": "left",
+                "color": "#00e676",
+                "targets": ["saw_mid"],
+                "closeTargets": ["gate_trap"],
+                "msg": "Betrayal Twist! Saw Retracted — Cherry Trapped!"
+            },
+            {
+                "id": "sw_rescue",
+                "hero": "bulldog",
+                "x": 8,
+                "y": 14,
+                "side": "bottom",
+                "color": "#00e676",
+                "targets": ["gate_trap"],
+                "msg": "Rescue Switch! Bulldog Freed Cherry!"
+            },
+            {
+                "id": "sw_mid",
+                "hero": "cherry",
+                "x": 2,
+                "y": 17,
+                "side": "left",
+                "color": "#00e676",
+                "targets": ["sp_mid"],
+                "msg": "Green Switch! Cherry Cleared Mid Spikes!"
+            },
+            {
+                "id": "sw_exit",
+                "hero": "cherry",
+                "x": 11,
+                "y": 29,
+                "side": "top",
+                "color": "#00e676",
+                "targets": ["sp_exit"],
+                "msg": "Final Switch! Cherry Cleared Exit Spikes!"
+            }
+        ],
+        "spikes": [
+            {"id": "sp_mid", "x": 8, "y": 17, "dir": "h"},
+            {"id": "sp_exit", "x": 14, "y": 32, "dir": "h"}
+        ],
+        "autoPlan": [
+            # Step 0: Cherry trapped at gate_star ("sad") facing Coin [5,8]; Bulldog runs right across Row 0; Tom drops to (5,1)
+            {
+                "focus": 2,
+                "camFocus": [6.5, 5.5],
+                "pauseMs": 420,
+                "parallel": [
+                    {"h": 2, "to": [0, 2], "look": [1, 0], "emo": "sad", "emoSec": 1.6, "speedMul": 0.96},
+                    {"h": 3, "to": [2, 0], "speedMul": 0.96},
+                    {"h": 1, "to": [5, 1], "speedMul": 0.94}
+                ]
+            },
+            # Step 1: Bulldog flips sw_star_gate [11,2] in-frame freeing Cherry!
+            {"h": 3, "focus": 3, "to": [3, 0], "camFocus": [7.5, 5.0], "pauseMs": 360, "speedMul": 0.96},
+            # Step 2: Tom steps into live Laser [17,8] -> ZAP setback! Cherry laughs grabbing [5,8] -> (3,2)
+            {
+                "focus": 1,
+                "camFocus": [14.5, 6.5],
+                "pauseMs": 380,
+                "parallel": [
+                    {"h": 1, "waitLaserOn": 0, "touchLaser": True, "to": [5, 2], "speedMul": 0.96},
+                    {"h": 2, "to": [3, 2], "emo": "laugh", "emoSec": 1.2, "speedMul": 1.00},
+                    {"h": 3, "to": [2, 1], "speedMul": 0.96}
+                ]
+            },
+            # Step 3: Injured Tom detours to Shield #1 [14,5] at (4,1) (minT: 3100); Cherry & Bulldog wait above gate_bridge
+            {
+                "focus": 1,
+                "camFocus": [14.5, 6.5],
+                "pauseMs": 220,
+                "parallel": [
+                    {"h": 1, "to": [4, 1], "minT": 3100, "speedMul": 0.98},
+                    {"h": 2, "to": [4, 2], "speedMul": 0.96},
+                    {"h": 3, "to": [3, 2], "speedMul": 0.98}
+                ]
+            },
+            # Step 4: Shielded Tom charges through live Laser [17,8] -> hits sw_bridge [17,11] opening gate_bridge & disabling laser!
+            {"h": 1, "focus": 1, "to": [5, 3], "camFocus": [14.8, 9.8], "pauseMs": 420, "speedMul": 0.98},
+            # Step 5: Tom grabs Bubble [14,11] healing back to 5 HP & lines up at (3,3) facing Red Fox; Bulldog & Cherry queue behind
+            {
+                "focus": 1,
+                "camBoss": "redfox",
+                "pauseMs": 220,
+                "parallel": [
+                    {"h": 1, "to": [3, 3], "look": [-1, 0], "speedMul": 0.98},
+                    {"h": 3, "to": [4, 3], "speedMul": 1.00},
+                    {"h": 2, "to": [4, 2], "speedMul": 0.96}
+                ]
+            },
+            # Step 6: Pure 1v1 — Tom throws Shield #1 left defeating Red Fox (hp=1)
+            {"h": 1, "focus": 1, "to": [3, 3], "look": [-1, 0], "camBoss": "redfox", "key": "shield_throw", "targetBoss": "redfox", "pauseMs": 820, "speedMul": 0.98},
+            # Step 7: Cherry steps into pocket (3,4) grabbing Shield #2 [11,14]; Tom & Bulldog hold cleanly on main row
+            {
+                "focus": 2,
+                "camFocus": [10.5, 12.5],
+                "pauseMs": 200,
+                "parallel": [
+                    {"h": 2, "to": [3, 4], "speedMul": 1.02},
+                    {"h": 1, "to": [2, 3], "speedMul": 0.98},
+                    {"h": 3, "to": [3, 3], "speedMul": 0.98}
+                ]
+            },
+            # Step 8: Shielded Cherry crosses spinning saw_mid -> hits sw_trap [2,11] retracting saw_mid & slamming gate_trap shut!
+            {
+                "focus": 2,
+                "camFocus": [5.0, 11.0],
+                "pauseMs": 520,
+                "parallel": [
+                    {"h": 2, "to": [0, 3], "speedMul": 1.02},
+                    {"h": 1, "to": [2, 3], "speedMul": 0.98},
+                    {"h": 3, "to": [3, 3], "speedMul": 0.98}
+                ]
+            },
+            # Step 9: Bulldog steps to (2,4) hitting sw_rescue [8,14] opening gate_trap in-frame!
+            {
+                "focus": 3,
+                "camFocus": [7.2, 12.5],
+                "pauseMs": 440,
+                "parallel": [
+                    {"h": 3, "to": [2, 4], "speedMul": 1.00},
+                    {"h": 1, "to": [2, 3], "speedMul": 0.98}
+                ]
+            },
+            # Step 10: Freed Cherry leads via (1,4)->(1,5) CONFRONTING closed dir="h" sp_mid [8,17]; Bulldog & Tom queue behind
+            {
+                "focus": 2,
+                "camFocus": [5.5, 16.5],
+                "pauseMs": 360,
+                "parallel": [
+                    {"h": 2, "to": [1, 5], "look": [1, 0], "speedMul": 1.06},
+                    {"h": 3, "to": [1, 4], "speedMul": 1.02},
+                    {"h": 1, "to": [2, 4], "speedMul": 1.02}
+                ]
+            },
+            # Step 11: Cherry backtracks left to (0,5) flipping sw_mid [2,17] opening sp_mid [8,17] center-frame!
+            {
+                "focus": 2,
+                "camFocus": [5.0, 17.0],
+                "pauseMs": 440,
+                "parallel": [
+                    {"h": 2, "to": [0, 5], "speedMul": 1.02},
+                    {"h": 3, "to": [1, 4], "speedMul": 1.00},
+                    {"h": 1, "to": [2, 4], "speedMul": 1.00}
+                ]
+            },
+            # Step 12: Tom leads across Row 5 -> Row 6 -> (5,7) grabbing Shield #3 [17,23]; Bulldog & Cherry follow into Row 6
+            {
+                "focus": 1,
+                "camFocus": [14.5, 20.5],
+                "pauseMs": 180,
+                "parallel": [
+                    {"h": 1, "to": [5, 7], "speedMul": 1.12},
+                    {"h": 3, "to": [4, 6], "speedMul": 1.06},
+                    {"h": 2, "to": [5, 6], "speedMul": 1.06}
+                ]
+            },
+            # Step 13: Tom takes point at (2,6) facing Black Fox [5,20]; Bulldog (3,6) & Cherry (4,6) watch behind
+            {
+                "focus": 1,
+                "camBoss": "blackfox",
+                "pauseMs": 180,
+                "parallel": [
+                    {"h": 1, "to": [2, 6], "look": [-1, 0], "speedMul": 1.08},
+                    {"h": 3, "to": [3, 6], "speedMul": 1.04},
+                    {"h": 2, "to": [4, 6], "speedMul": 1.04}
+                ]
+            },
+            # Step 14: Tom throws Shield #3 left weakening Black Fox (hp 3 -> 2)
+            {"h": 1, "focus": 1, "to": [2, 6], "look": [-1, 0], "camBoss": "blackfox", "key": "shield_throw", "targetBoss": "blackfox", "pauseMs": 660, "speedMul": 1.02},
+            # Step 15: CASUALTY #1 — Tom charges Black Fox (1,6) -> dies -> BIG tom_sad_cry death-fly -> Red Cross!
+            {"h": 1, "focus": 1, "to": [1, 6], "look": [-1, 0], "camBoss": "blackfox", "sacrificeToBoss": "blackfox", "dmg": 1, "pauseMs": 860, "speedMul": 1.02},
+            # Step 16: Grieving Bulldog grabs Bomb #1 [11,23] at (3,7) while Cherry moves up to (3,6)
+            {
+                "focus": 3,
+                "camBoss": "blackfox",
+                "pauseMs": 180,
+                "parallel": [
+                    {"h": 3, "to": [3, 7], "key": "7", "speedMul": 1.04},
+                    {"h": 2, "to": [3, 6], "speedMul": 1.02}
+                ]
+            },
+            # Step 17: Bulldog steps to (2,6) throwing Bomb #1 left defeating Black Fox to avenge Tom!
+            {"h": 3, "focus": 3, "to": [2, 6], "look": [-1, 0], "camBoss": "blackfox", "key": "8", "targetBoss": "blackfox", "pauseMs": 720, "speedMul": 1.04},
+            # Step 18: Bulldog runs down to (0,8) grabbing Shield #4 [2,26]; Cherry follows to (2,7)
+            {
+                "focus": 3,
+                "camFocus": [5.5, 25.5],
+                "pauseMs": 180,
+                "parallel": [
+                    {"h": 3, "to": [0, 8], "speedMul": 1.08},
+                    {"h": 2, "to": [2, 7], "speedMul": 1.06}
+                ]
+            },
+            # Step 19: Bulldog steps to (2,8) throwing Shield #4 down weakening Buffalo (hp 3 -> 2)
+            {"h": 3, "focus": 3, "to": [2, 8], "look": [0, 1], "camBoss": "buffalo", "key": "shield_throw", "targetBoss": "buffalo", "pauseMs": 660, "speedMul": 1.04},
+            # Step 20: CASUALTY #2 — Bulldog charges Buffalo (2,9) -> dies -> BIG bulldog_crying death-fly -> Red Cross!
+            {"h": 3, "focus": 3, "to": [2, 9], "look": [0, 1], "camBoss": "buffalo", "sacrificeToBoss": "buffalo", "dmg": 1, "pauseMs": 860, "speedMul": 1.04},
+            # Step 21: Lone Survivor Cherry steps to (4,8) grabbing Bomb #2 [14,26]
+            {"h": 2, "focus": 2, "to": [4, 8], "key": "7", "camBoss": "buffalo", "pauseMs": 180, "speedMul": 1.08},
+            # Step 22: Cherry steps to (2,8) throwing Bomb #2 down finishing Buffalo to avenge Tom & Bulldog!
+            {"h": 2, "focus": 2, "to": [2, 8], "look": [0, 1], "camBoss": "buffalo", "key": "8", "targetBoss": "buffalo", "pauseMs": 720, "speedMul": 1.06},
+            # Step 23: Cherry advances down to (3,10) collecting Coin #10 [11,32] & CONFRONTING dir="h" sp_exit [14,32]!
+            {"h": 2, "focus": 2, "to": [3, 10], "look": [1, 0], "camFocus": [13.5, 30.5], "pauseMs": 280, "speedMul": 1.08},
+            # Step 24: Cherry detours up to (3,9) flipping sw_exit [11,29] clearing sp_exit [14,32] center-frame!
+            {"h": 2, "focus": 2, "to": [3, 9], "camFocus": [13.5, 30.5], "pauseMs": 440, "speedMul": 1.06},
+            # Step 25: Lone Survivor Cherry crosses cleared sp_exit to Bottom-Right Exit (5,10) -> SOLO SURVIVOR!
+            {"h": 2, "focus": 2, "to": [5, 10], "camFocus": [14.5, 31.0], "pauseMs": 520, "speedMul": 1.08}
+        ]
+    }
+    if len(levels) >= 19:
+        levels[18] = l19
+    else:
+        levels.append(l19)
+
     # Write formatted tc_levels.js
     out_js = "// Tom & Cherry Arcade Maze Levels (Exact maze layouts with Tom, Cherry, Bulldog & Villains)\nwindow.LEVELS = " + json.dumps(levels, indent=2) + ";\n"
     with open(TC_LEVELS, "w", encoding="utf-8") as f:

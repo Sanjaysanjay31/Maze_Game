@@ -1,7 +1,18 @@
 const { spawn } = require('child_process');
+const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
-const CHROME_PATH = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+const CHROME_CANDIDATES = [
+  process.env.CHROME_PATH,
+  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+  "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe"
+].filter(Boolean);
+const CHROME_PATH = CHROME_CANDIDATES.find(p => fs.existsSync(p)) || CHROME_CANDIDATES[0];
+const SHOT_DIR = process.env.VERIFY_SHOT_DIR || path.join(os.tmpdir(), "tc_verify_shots");
+fs.mkdirSync(SHOT_DIR, { recursive: true });
 const BASE_DIR = path.resolve(__dirname, "..");
 const SPIDER_URL = "file:///" + path.join(BASE_DIR, "index.html").replace(/\\/g, "/");
 const TC_URL = "file:///" + path.join(BASE_DIR, "T_C_index.html").replace(/\\/g, "/");
@@ -13,8 +24,11 @@ async function getWsUrl(port) {
     try {
       const res = await fetch(`http://127.0.0.1:${port}/json/list`);
       const data = await res.json();
-      if (data && data.length > 0 && data[0].webSocketDebuggerUrl) {
-        return data[0].webSocketDebuggerUrl;
+      const target = Array.isArray(data)
+        ? (data.find(t => t.type === "page" && t.webSocketDebuggerUrl && !String(t.url || "").startsWith("chrome-extension://")) || data.find(t => t.type === "page" && t.webSocketDebuggerUrl) || data[0])
+        : null;
+      if (target && target.webSocketDebuggerUrl) {
+        return target.webSocketDebuggerUrl;
       }
     } catch (e) {
       await sleep(200);
@@ -70,12 +84,16 @@ class CDPClient {
 }
 
 async function runPageCheck(url, port, fn) {
+  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), `tc_browser_${port}_`));
   const proc = spawn(CHROME_PATH, [
     "--headless=new",
     `--remote-debugging-port=${port}`,
+    `--user-data-dir=${userDataDir}`,
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--disable-extensions",
     "--allow-file-access-from-files",
     "--no-sandbox",
-    "--disable-gpu",
     "--window-size=1080,1920",
     url
   ]);
@@ -84,10 +102,15 @@ async function runPageCheck(url, port, fn) {
     const client = new CDPClient(wsUrl);
     await client.connect();
     await client.send("Runtime.enable");
-    for (let i = 0; i < 40; i++) {
+    let loaded = false;
+    for (let i = 0; i < 60; i++) {
       await sleep(250);
-      const ready = await client.eval(`typeof IM !== "undefined" && document.readyState === "complete"`).catch(() => false);
-      if (ready || client.errors.length > 0) break;
+      loaded = await client.eval(`typeof IM !== "undefined" && Array.isArray(window.LEVELS) && document.readyState === "complete"`).catch(() => false);
+      if (loaded || client.errors.length > 0) break;
+    }
+    if (!loaded && client.errors.length === 0) {
+      const href = await client.eval(`location.href`).catch(() => "unknown");
+      throw new Error(`Timed out waiting for ${url} (current location: ${href})`);
     }
     if (client.errors.length > 0) {
       throw new Error(`Runtime exceptions on ${url}: ${client.errors.join("; ")}`);
@@ -99,6 +122,8 @@ async function runPageCheck(url, port, fn) {
     }
   } finally {
     proc.kill();
+    await sleep(300);
+    try { fs.rmSync(userDataDir, { recursive: true, force: true }); } catch {}
   }
 }
 
@@ -140,12 +165,12 @@ async function main() {
       };
     })()`);
     console.log("T_C_index.html assets:", JSON.stringify(assetsCheck));
-    if (assetsCheck.broken.length > 0 || assetsCheck.levels !== 18 || assetsCheck.assetCount < 34 || assetsCheck.props.some(p => !p.ok)) {
+    if (assetsCheck.broken.length > 0 || assetsCheck.levels !== 19 || assetsCheck.assetCount < 34 || assetsCheck.props.some(p => !p.ok)) {
       throw new Error("T_C_index.html asset/level/prop check failed!");
     }
 
-    // Test all 18 levels load and render cleanly
-    for (let i = 0; i < 18; i++) {
+    // Test all 19 levels load and render cleanly
+    for (let i = 0; i < 19; i++) {
       const lvlInfo = await c.eval(`(() => {
         loadLevel(${i});
         state = "play";
@@ -269,7 +294,7 @@ async function main() {
     })()`);
     await sleep(300);
     const shot = await c.send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: 1080, height: 600, scale: 1 } });
-    require("fs").writeFileSync("C:/Users/katta/.gemini/antigravity/brain/c2be85bd-3af4-4ab7-a6e9-b6613e7ab5fa/scratch/tc_hud_verify.png", Buffer.from(shot.data, "base64"));
+    fs.writeFileSync(path.join(SHOT_DIR, "tc_hud_verify.png"), Buffer.from(shot.data, "base64"));
 
     // Verify Props, Red->Green Switch Open/Close Toggle, Shield Directional/Spikes Pass, & Bomb Blast Spikes
     const mechanicsCheck = await c.eval(`(() => {
@@ -388,7 +413,7 @@ async function main() {
     })()`);
     await sleep(300);
     const sceneA = await c.send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: 1080, height: 1400, scale: 1 } });
-    require("fs").writeFileSync("C:/Users/katta/.gemini/antigravity/brain/c2be85bd-3af4-4ab7-a6e9-b6613e7ab5fa/scratch/tc_props_scene_blue.png", Buffer.from(sceneA.data, "base64"));
+    fs.writeFileSync(path.join(SHOT_DIR, "tc_props_scene_blue.png"), Buffer.from(sceneA.data, "base64"));
 
     // Scene Screenshot B: Level 6 (purple theme) showing Green wall switch, side-pocket Bomb, Shield half-over hero & Purple 3D Zigzag Cones!
     await c.eval(`(() => {
@@ -409,7 +434,7 @@ async function main() {
     })()`);
     await sleep(300);
     const sceneB = await c.send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: 1080, height: 1400, scale: 1 } });
-    require("fs").writeFileSync("C:/Users/katta/.gemini/antigravity/brain/c2be85bd-3af4-4ab7-a6e9-b6613e7ab5fa/scratch/tc_props_scene_purple.png", Buffer.from(sceneB.data, "base64"));
+    fs.writeFileSync(path.join(SHOT_DIR, "tc_props_scene_purple.png"), Buffer.from(sceneB.data, "base64"));
     // Scene Screenshot C: Level 7 (Tom & Cherry only) showing side-shifted Shield (face visible!), white-and-black Green Switch & wide Black 3D Cones!
     await c.eval(`(() => {
       loadLevel(6); // Level 7: Matrix Blitz (Tom & Cherry only)
@@ -431,7 +456,7 @@ async function main() {
     })()`);
     await sleep(300);
     const sceneC = await c.send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: 1080, height: 1400, scale: 1 } });
-    require("fs").writeFileSync("C:/Users/katta/.gemini/antigravity/brain/c2be85bd-3af4-4ab7-a6e9-b6613e7ab5fa/scratch/tc_level7_scene.png", Buffer.from(sceneC.data, "base64"));
+    fs.writeFileSync(path.join(SHOT_DIR, "tc_level7_scene.png"), Buffer.from(sceneC.data, "base64"));
 
     // Level 8: Emerald Trio Twist — Verify UI Ratio -> Auto-Play Option -> Level 8 click + Full Auto-Play Run (< 50s, 10/10 stars, 3/3 escaped!)
     await c.eval(`(() => {
@@ -456,7 +481,7 @@ async function main() {
     })()`);
     await sleep(300);
     const sceneL8Start = await c.send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: 1080, height: 1400, scale: 1 } });
-    require("fs").writeFileSync("C:/Users/katta/.gemini/antigravity/brain/c2be85bd-3af4-4ab7-a6e9-b6613e7ab5fa/scratch/tc_level8_emerald.png", Buffer.from(sceneL8Start.data, "base64"));
+    fs.writeFileSync(path.join(SHOT_DIR, "tc_level8_emerald.png"), Buffer.from(sceneL8Start.data, "base64"));
 
     const l8AutoResult = await c.eval(`(async () => {
       await initTcSounds();
@@ -574,6 +599,12 @@ async function main() {
     if (mp4Check.loadState !== "loaded" || mp4Check.vErr || mp4Check.w !== 1080 || mp4Check.h !== 1920 || mp4Check.nonBlackPct < 85) {
       throw new Error("MP4 Studio Recorder non-black decode verification failed!");
     }
+    await c.eval(`(() => {
+      const pv = document.getElementById("rec-video-preview");
+      if (pv) { pv.pause(); pv.removeAttribute("src"); }
+      const cb = document.getElementById("btn-rec-close");
+      if (cb) cb.click();
+    })()`);
 
     // Verify 4K UHD (2160x3840 Shorts & 3840x2160 Landscape) Studio Recorder Support
     await c.eval(`(() => {
@@ -584,19 +615,21 @@ async function main() {
       document.querySelector('.lvl-card[data-lvl="12"] .lvl-btn.auto-btn').click();
       if (!GameRecorder.recording) GameRecorder.start();
     })()`);
-    await sleep(3200);
+    await sleep(4000);
     const uhd4kCheck = await c.eval(`(async () => {
       const selText = document.querySelector('#sel-rec-res option[value="4k"]')?.textContent || "";
       const btnLabelWhileRec = document.querySelector("#btn-record .rec-label")?.textContent || "";
       const recBadge4kCheck = GameRecorder.getResSpec();
       GameRecorder.stop();
-      for (let i = 0; i < 80 && !GameRecorder.lastBlob; i++) await new Promise(r => setTimeout(r, 100));
+      for (let i = 0; i < 180 && !GameRecorder.lastBlob; i++) await new Promise(r => setTimeout(r, 100));
       const blob = GameRecorder.lastBlob;
       const modalBadge = document.getElementById("rec-badge")?.textContent || "";
       const specRes = document.getElementById("spec-res")?.textContent || "";
       const dlName = document.getElementById("btn-rec-download")?.download || "";
       const closeBtn = document.getElementById("btn-rec-close");
       if (closeBtn) closeBtn.click();
+      const pv = document.getElementById("rec-video-preview");
+      if (pv) { pv.pause(); pv.removeAttribute("src"); }
       // Also check 16:9 4K dimension calculation
       ratio = "16:9";
       GameRecorder.prepareCanvas();
@@ -765,12 +798,11 @@ async function main() {
         shotCount: window.__l9Shots.length
       };
     })()`);
-    const fs = require("fs");
     for (let idx = 0; idx < (l9AutoResult.shotCount || 0); idx++) {
       const s = await c.eval(`window.__l9Shots[${idx}]`);
       if (s && s.dataUrl) {
         const b64 = s.dataUrl.split(",")[1];
-        fs.writeFileSync(`C:/Users/katta/.gemini/antigravity/brain/c2be85bd-3af4-4ab7-a6e9-b6613e7ab5fa/scratch/l9_1v1_${idx}_${s.tag}_${s.t}ms.jpg`, Buffer.from(b64, "base64"));
+        fs.writeFileSync(path.join(SHOT_DIR, `l9_1v1_${idx}_${s.tag}_${s.t}ms.jpg`), Buffer.from(b64, "base64"));
       }
     }
     delete l9AutoResult.shotCount;
@@ -875,7 +907,7 @@ async function main() {
       const s = await c.eval(`window.__l10Shots[${idx}]`);
       if (s && s.dataUrl) {
         const b64 = s.dataUrl.split(",")[1];
-        fs.writeFileSync(`C:/Users/katta/.gemini/antigravity/brain/c2be85bd-3af4-4ab7-a6e9-b6613e7ab5fa/scratch/l10_${idx}_${s.tag}_${s.t}ms.jpg`, Buffer.from(b64, "base64"));
+        fs.writeFileSync(path.join(SHOT_DIR, `l10_${idx}_${s.tag}_${s.t}ms.jpg`), Buffer.from(b64, "base64"));
       }
     }
     delete l10AutoResult.shotCount;
@@ -1003,7 +1035,7 @@ async function main() {
       const s = await c.eval(`window.__l11Shots[${idx}]`);
       if (s && s.dataUrl) {
         const b64 = s.dataUrl.split(",")[1];
-        fs.writeFileSync(`C:/Users/katta/.gemini/antigravity/brain/c2be85bd-3af4-4ab7-a6e9-b6613e7ab5fa/scratch/l11_${idx}_${s.tag}_${s.t}ms.jpg`, Buffer.from(b64, "base64"));
+        fs.writeFileSync(path.join(SHOT_DIR, `l11_${idx}_${s.tag}_${s.t}ms.jpg`), Buffer.from(b64, "base64"));
       }
     }
     delete l11AutoResult.shotCount;
@@ -1126,7 +1158,7 @@ async function main() {
       const s = await c.eval(`window.__l12Shots[${idx}]`);
       if (s && s.dataUrl) {
         const b64 = s.dataUrl.split(",")[1];
-        fs.writeFileSync(`C:/Users/katta/.gemini/antigravity/brain/c2be85bd-3af4-4ab7-a6e9-b6613e7ab5fa/scratch/l12_${idx}_${s.tag}_${s.t}ms.jpg`, Buffer.from(b64, "base64"));
+        fs.writeFileSync(path.join(SHOT_DIR, `l12_${idx}_${s.tag}_${s.t}ms.jpg`), Buffer.from(b64, "base64"));
       }
     }
     delete l12AutoResult.shotCount;
@@ -1278,7 +1310,7 @@ async function main() {
       const s = await c.eval(`window.__l13Shots[${idx}]`);
       if (s && s.dataUrl) {
         const b64 = s.dataUrl.split(",")[1];
-        fs.writeFileSync(`C:/Users/katta/.gemini/antigravity/brain/c2be85bd-3af4-4ab7-a6e9-b6613e7ab5fa/scratch/l13_${idx}_${s.tag}_${s.t}ms.jpg`, Buffer.from(b64, "base64"));
+        fs.writeFileSync(path.join(SHOT_DIR, `l13_${idx}_${s.tag}_${s.t}ms.jpg`), Buffer.from(b64, "base64"));
       }
     }
     delete l13AutoResult.shotCount;
@@ -1443,7 +1475,7 @@ async function main() {
       const s = await c.eval(`window.__l14Shots[${idx}]`);
       if (s && s.dataUrl) {
         const b64 = s.dataUrl.split(",")[1];
-        fs.writeFileSync(`C:/Users/katta/.gemini/antigravity/brain/c2be85bd-3af4-4ab7-a6e9-b6613e7ab5fa/scratch/l14_${idx}_${s.tag}_${s.t}ms.jpg`, Buffer.from(b64, "base64"));
+        fs.writeFileSync(path.join(SHOT_DIR, `l14_${idx}_${s.tag}_${s.t}ms.jpg`), Buffer.from(b64, "base64"));
       }
     }
     delete l14AutoResult.shotCount;
@@ -1581,7 +1613,7 @@ async function main() {
       const s = await c.eval(`window.__l15Shots[${idx}]`);
       if (s && s.dataUrl) {
         const b64 = s.dataUrl.split(",")[1];
-        fs.writeFileSync(`C:/Users/katta/.gemini/antigravity/brain/c2be85bd-3af4-4ab7-a6e9-b6613e7ab5fa/scratch/l15_${idx}_${s.tag}_${s.t}ms.jpg`, Buffer.from(b64, "base64"));
+        fs.writeFileSync(path.join(SHOT_DIR, `l15_${idx}_${s.tag}_${s.t}ms.jpg`), Buffer.from(b64, "base64"));
       }
     }
     delete l15AutoResult.shotCount;
@@ -1744,7 +1776,7 @@ async function main() {
       const s = await c.eval(`window.__l16Shots[${idx}]`);
       if (s && s.dataUrl) {
         const b64 = s.dataUrl.split(",")[1];
-        fs.writeFileSync(`C:/Users/katta/.gemini/antigravity/brain/c2be85bd-3af4-4ab7-a6e9-b6613e7ab5fa/scratch/l16_${idx}_${s.tag}_${s.t}ms.jpg`, Buffer.from(b64, "base64"));
+        fs.writeFileSync(path.join(SHOT_DIR, `l16_${idx}_${s.tag}_${s.t}ms.jpg`), Buffer.from(b64, "base64"));
       }
     }
     delete l16AutoResult.shotCount;
@@ -1902,7 +1934,7 @@ async function main() {
       const s = await c.eval(`window.__l17Shots[${idx}]`);
       if (s && s.dataUrl) {
         const b64 = s.dataUrl.split(",")[1];
-        fs.writeFileSync(`C:/Users/katta/.gemini/antigravity/brain/c2be85bd-3af4-4ab7-a6e9-b6613e7ab5fa/scratch/l17_${idx}_${s.tag}_${s.t}ms.jpg`, Buffer.from(b64, "base64"));
+        fs.writeFileSync(path.join(SHOT_DIR, `l17_${idx}_${s.tag}_${s.t}ms.jpg`), Buffer.from(b64, "base64"));
       }
     }
     delete l17AutoResult.shotCount;
@@ -2061,7 +2093,7 @@ async function main() {
       const s = await c.eval(`window.__l18Shots[${idx}]`);
       if (s && s.dataUrl) {
         const b64 = s.dataUrl.split(",")[1];
-        fs.writeFileSync(`C:/Users/katta/.gemini/antigravity/brain/c2be85bd-3af4-4ab7-a6e9-b6613e7ab5fa/scratch/l18_${idx}_${s.tag}_${s.t}ms.jpg`, Buffer.from(b64, "base64"));
+        fs.writeFileSync(path.join(SHOT_DIR, `l18_${idx}_${s.tag}_${s.t}ms.jpg`), Buffer.from(b64, "base64"));
       }
     }
     delete l18AutoResult.shotCount;
@@ -2100,6 +2132,213 @@ async function main() {
       fly18[0].id !== "tom"
     ) {
       throw new Error("Level 18 Final Lone Survivor (30s) assertion failed!");
+    }
+
+    // Verify Level 19 Crimson Betrayal (Exact 38s | 6x11 Grid | 3v3 | Tom & Bulldog Die -> Lone Survivor Cherry Escapes)
+    const l19AutoResult = await c.eval(`(async () => {
+      await initTcSounds();
+      if (autoPlayMode) document.getElementById("btn-autoplay-opt").click();
+      document.querySelector('.lvl-card[data-lvl="18"] .lvl-btn').click();
+      const launchGAuto = G.autoPlay;
+      const launchIdx = li;
+      const gridW = L.W, gridH = L.H;
+      const targetRecMs = L.targetRecMs || 38000;
+      const winHoldMs = L.winHoldMs || 2600;
+      if (GameRecorder.recording) GameRecorder.stop();
+      let cherrySadBlockedStar = false;
+      let tomZapped = false;
+      let tomHealed = false;
+      let sawRetracted = false;
+      let trapClosed = false;
+      let trapOpenedBack = false;
+      let spMidConfrontedBeforeSwitch = false;
+      let tomDiedFighting = false;
+      let bulldogDiedFighting = false;
+      let tomDeathFlyActive = false;
+      let bulldogDeathFlyActive = false;
+      let tomDeathLanded = false;
+      let bulldogDeathLanded = false;
+      const swSeenInFrame = [];
+      const swCaptured = new Set();
+      const flyEvents = {};
+      window.__l19Shots = [];
+      const snap = (tag) => {
+        draw();
+        GameRecorder.renderFrame();
+        window.__l19Shots.push({ t: Math.round(T), tag, dataUrl: GameRecorder.recCv.toDataURL("image/jpeg", 0.72) });
+      };
+      GameRecorder.prepareCanvas();
+      const dt = 30;
+      for (let step = 0; step < 3500 && state === "play"; step++) {
+        update(dt);
+        cam(dt);
+        if (G.p2 && !G.dead.has("cherry") && getCharAssetKey("cherry", getHeroEmotionName(G.p2)) === "cherry_sad" && !window.__l19CherrySadShot) {
+          cherrySadBlockedStar = true;
+          window.__l19CherrySadShot = true;
+          snap("cherry_sad_star");
+        }
+        if (G.p1 && G.p1.hp < 5 && !tomZapped) {
+          tomZapped = true;
+          snap("tom_laser_zap");
+        }
+        if (tomZapped && G.p1 && G.p1.hp === 5 && !tomHealed) {
+          tomHealed = true;
+          snap("tom_bubble_healed");
+        }
+        if ((G.saws || []).some(s => s.destroyed) && !sawRetracted) sawRetracted = true;
+        const gTrap = (G.gates || []).find(g => g.id === "gate_trap");
+        if (gTrap && !gTrap.open && !trapClosed) {
+          trapClosed = true;
+          snap("cherry_trap_closed");
+        }
+        if (trapClosed && gTrap && gTrap.open && !trapOpenedBack) {
+          trapOpenedBack = true;
+          snap("cherry_trap_rescued");
+        }
+        const swMid = (G.switches || []).find(s => s.id === "sw_mid");
+        if (G.p2 && G.p2.i === 1 && G.p2.j === 5 && swMid && !swMid.active) {
+          spMidConfrontedBeforeSwitch = true;
+        }
+        if (G.dead.has("tom") && !tomDiedFighting) {
+          tomDiedFighting = true;
+          ui();
+          tomDeathFlyActive = Boolean(G.p1 && G.p1.deathFlyStart && !G.p1.deathBadgeReady);
+        }
+        if (G.p1 && G.dead.has("tom") && G.p1.deathFlyStart && !G.p1.deathBadgeReady && (T - G.p1.deathFlyStart) >= 240 && !window.__l19TomFlyMid) {
+          window.__l19TomFlyMid = true;
+          ui();
+          snap("tom_death_fly");
+        }
+        if (G.p1 && G.p1.deathBadgeReady && !tomDeathLanded) tomDeathLanded = true;
+
+        if (G.dead.has("bulldog") && !bulldogDiedFighting) {
+          bulldogDiedFighting = true;
+          ui();
+          bulldogDeathFlyActive = Boolean(G.p3 && G.p3.deathFlyStart && !G.p3.deathBadgeReady);
+        }
+        if (G.p3 && G.dead.has("bulldog") && G.p3.deathFlyStart && !G.p3.deathBadgeReady && (T - G.p3.deathFlyStart) >= 240 && !window.__l19BulldogFlyMid) {
+          window.__l19BulldogFlyMid = true;
+          ui();
+          snap("bulldog_death_fly");
+        }
+        if (G.p3 && G.p3.deathBadgeReady && !bulldogDeathLanded) bulldogDeathLanded = true;
+
+        (G.switches || []).forEach(sw => {
+          if (sw.active && !swCaptured.has(sw.id)) {
+            swCaptured.add(sw.id);
+            const inFrame = Math.abs(sw.x - camX) <= 3.9 && Math.abs(sw.y - camY) <= 6.2;
+            swSeenInFrame.push({ id: sw.id, t: Math.round(T), inFrame, camX: +camX.toFixed(1), camY: +camY.toFixed(1), x: sw.x, y: sw.y });
+            if (sw.id === "sw_exit") snap("sw_exit_clear");
+          }
+        });
+        if (G.p2) {
+          if (G.p2.exitFlyStart && !flyEvents[G.p2.id]) {
+            flyEvents[G.p2.id] = { id: G.p2.id, flyStart: Math.round(G.p2.exitFlyStart), landedAt: null };
+          }
+          if (G.p2.exitFlyStart && !G.p2.escaped && (T - G.p2.exitFlyStart) >= 200 && !window.__l19CherryExitFlyMid) {
+            window.__l19CherryExitFlyMid = true;
+            snap("cherry_exit_fly");
+          }
+          if (flyEvents[G.p2.id] && G.p2.escaped && flyEvents[G.p2.id].landedAt == null) {
+            flyEvents[G.p2.id].landedAt = Math.round(T);
+          }
+        }
+      }
+      if (state === "won") {
+        ui();
+        snap("won_solo_cherry");
+      }
+      if (GameRecorder.recording) GameRecorder.stop();
+      const elapsedSec = Number((G.t / 1000).toFixed(2));
+      return {
+        launchGAuto,
+        launchIdx,
+        gridW,
+        gridH,
+        targetRecMs,
+        winHoldMs,
+        state,
+        elapsedSec,
+        totalRecordedSecEst: Number((elapsedSec - 0.18 + winHoldMs / 1000).toFixed(2)),
+        score: G.score,
+        totalCoins: L.coins.length,
+        escaped: [G.p1?.escaped, G.p2?.escaped, G.p3?.escaped],
+        deadHeroes: [G.p1, G.p2, G.p3].filter(p => G.dead.has(p.id)).map(p => p.id),
+        cherrySadBlockedStar,
+        tomZapped,
+        tomHealed,
+        sawRetracted,
+        trapClosed,
+        trapOpenedBack,
+        spMidConfrontedBeforeSwitch,
+        tomDiedFighting,
+        bulldogDiedFighting,
+        tomDeathFlyActive,
+        bulldogDeathFlyActive,
+        tomDeathLanded,
+        bulldogDeathLanded,
+        tomRedCrossOnWonCard: document.querySelector('.ct[data-n="tom"]')?.classList.contains("dead"),
+        bulldogRedCrossOnWonCard: document.querySelector('.ct[data-n="bulldog"]')?.classList.contains("dead"),
+        hudKeysWon: {
+          tom: document.querySelector('.ct[data-n="tom"] img')?.dataset.emoKey,
+          cherry: document.querySelector('.ct[data-n="cherry"] img')?.dataset.emoKey,
+          bulldog: document.querySelector('.ct[data-n="bulldog"] img')?.dataset.emoKey
+        },
+        swSeenInFrame,
+        bossStates: (G.bosses || []).map(b => ({ id: b.id, hp: b.hp, dead: b.dead, awake: b.awake })),
+        orderedFly: Object.values(flyEvents).sort((a, b) => a.flyStart - b.flyStart),
+        shotCount: window.__l19Shots.length
+      };
+    })()`);
+    for (let idx = 0; idx < (l19AutoResult.shotCount || 0); idx++) {
+      const s = await c.eval(`window.__l19Shots[${idx}]`);
+      if (s && s.dataUrl) {
+        const b64 = s.dataUrl.split(",")[1];
+        fs.writeFileSync(path.join(SHOT_DIR, `l19_${idx}_${s.tag}_${s.t}ms.jpg`), Buffer.from(b64, "base64"));
+      }
+    }
+    delete l19AutoResult.shotCount;
+    console.log("Level 19 Crimson Betrayal (38s) Result:", JSON.stringify(l19AutoResult, null, 2));
+    const fly19 = l19AutoResult.orderedFly || [];
+    if (
+      !l19AutoResult.launchGAuto ||
+      l19AutoResult.launchIdx !== 18 ||
+      l19AutoResult.gridW !== 19 ||
+      l19AutoResult.gridH !== 34 ||
+      l19AutoResult.state !== "won" ||
+      Math.abs(l19AutoResult.totalRecordedSecEst - 38.0) > 0.65 ||
+      l19AutoResult.score !== 10 ||
+      !l19AutoResult.cherrySadBlockedStar ||
+      !l19AutoResult.tomZapped ||
+      !l19AutoResult.tomHealed ||
+      !l19AutoResult.sawRetracted ||
+      !l19AutoResult.trapClosed ||
+      !l19AutoResult.trapOpenedBack ||
+      !l19AutoResult.spMidConfrontedBeforeSwitch ||
+      !l19AutoResult.tomDiedFighting ||
+      !l19AutoResult.bulldogDiedFighting ||
+      !l19AutoResult.tomDeathFlyActive ||
+      !l19AutoResult.bulldogDeathFlyActive ||
+      !l19AutoResult.tomDeathLanded ||
+      !l19AutoResult.bulldogDeathLanded ||
+      !l19AutoResult.tomRedCrossOnWonCard ||
+      !l19AutoResult.bulldogRedCrossOnWonCard ||
+      l19AutoResult.deadHeroes.length !== 2 ||
+      !l19AutoResult.deadHeroes.includes("tom") ||
+      !l19AutoResult.deadHeroes.includes("bulldog") ||
+      l19AutoResult.escaped[0] === true ||
+      l19AutoResult.escaped[1] !== true ||
+      l19AutoResult.escaped[2] === true ||
+      l19AutoResult.hudKeysWon.tom !== "tom_sad_cry" ||
+      l19AutoResult.hudKeysWon.cherry !== "cherry_happy" ||
+      l19AutoResult.hudKeysWon.bulldog !== "bulldog_crying" ||
+      (l19AutoResult.swSeenInFrame || []).length !== 6 ||
+      !l19AutoResult.swSeenInFrame.every(s => s.inFrame) ||
+      !l19AutoResult.bossStates.every(b => b.dead && b.awake) ||
+      fly19.length !== 1 ||
+      fly19[0].id !== "cherry"
+    ) {
+      throw new Error("Level 19 Crimson Betrayal (38s) assertion failed!");
     }
   });
   console.log("ALL BROWSER VERIFICATIONS PASSED!");

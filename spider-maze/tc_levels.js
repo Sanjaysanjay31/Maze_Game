@@ -10192,5 +10192,1044 @@ window.LEVELS = [
         "speedMul": 0.81
       }
     ]
+  },
+  {
+    "name": "Level 19: Crimson Betrayal (38s)",
+    "W": 19,
+    "H": 34,
+    "theme": "blue",
+    "alwaysAuto": true,
+    "exitFly": true,
+    "deathFly": true,
+    "winHoldMs": 2600,
+    "targetRecMs": 38000,
+    "start": [
+      5,
+      0
+    ],
+    "start2": [
+      0,
+      2
+    ],
+    "start3": [
+      0,
+      0
+    ],
+    "hero3": "bulldog",
+    "exit": [
+      5,
+      10
+    ],
+    "walls": [
+      "1111111111111111111",
+      "1000000000000001001",
+      "1000000000000001001",
+      "1111001111111111001",
+      "1000000000001000001",
+      "1000000000001000001",
+      "1111111001111111001",
+      "1000000000000001001",
+      "1000000000000001001",
+      "1111111111111001001",
+      "1000000000000000001",
+      "1000000000000000001",
+      "1111111001001111111",
+      "1000000001001000001",
+      "1000000001001000001",
+      "1111001111111111001",
+      "1000000000000000001",
+      "1000000000000000001",
+      "1111111111111111001",
+      "1000000000000000001",
+      "1000000000000000001",
+      "1001001111001111001",
+      "1001000001001001001",
+      "1001000001001001001",
+      "1111111001111001111",
+      "1000000000000000001",
+      "1000000000000000001",
+      "1111111001111111111",
+      "1000000001001000001",
+      "1000000001001000001",
+      "1111111001001111001",
+      "1000000000000000001",
+      "1000000000000000001",
+      "1111111111111111111"
+    ],
+    "cast": {
+      "friends": [
+        "tom",
+        "cherry",
+        "bulldog"
+      ],
+      "enemies": [
+        "redfox",
+        "blackfox",
+        "buffalo"
+      ]
+    },
+    "enemies": [
+      {
+        "id": "redfox",
+        "name": "Red Fox",
+        "x": 8,
+        "y": 11,
+        "speed": 1.85,
+        "hp": 1,
+        "waitForFrame": true,
+        "bounds": [
+          7.5,
+          10.6,
+          8.6,
+          11.4
+        ],
+        "waypoints": [
+          [
+            7.8,
+            10.8
+          ],
+          [
+            8.4,
+            11
+          ],
+          [
+            7.8,
+            11.3
+          ]
+        ]
+      },
+      {
+        "id": "blackfox",
+        "name": "Black Fox",
+        "x": 5,
+        "y": 20,
+        "speed": 1.9,
+        "hp": 3,
+        "waitForFrame": true,
+        "bounds": [
+          4.6,
+          19.6,
+          5.6,
+          20.6
+        ],
+        "waypoints": [
+          [
+            4.8,
+            19.8
+          ],
+          [
+            5.4,
+            20
+          ],
+          [
+            4.8,
+            20.5
+          ]
+        ]
+      },
+      {
+        "id": "buffalo",
+        "name": "Buffalo",
+        "x": 8,
+        "y": 29,
+        "speed": 1.85,
+        "hp": 3,
+        "waitForFrame": true,
+        "bounds": [
+          7.5,
+          28.5,
+          8.7,
+          29.5
+        ],
+        "waypoints": [
+          [
+            7.8,
+            28.7
+          ],
+          [
+            8.5,
+            29
+          ],
+          [
+            7.8,
+            29.4
+          ]
+        ]
+      }
+    ],
+    "bubbles": [
+      [
+        14,
+        11
+      ]
+    ],
+    "shields": [
+      [
+        14,
+        5
+      ],
+      [
+        11,
+        14
+      ],
+      [
+        17,
+        23
+      ],
+      [
+        2,
+        26
+      ]
+    ],
+    "bombs": [
+      [
+        11,
+        23
+      ],
+      [
+        14,
+        26
+      ]
+    ],
+    "saws": [
+      [
+        2,
+        11,
+        5,
+        11,
+        "saw_mid"
+      ]
+    ],
+    "wsaws": [],
+    "lasers": [
+      [
+        17,
+        8,
+        "h",
+        "laser_top"
+      ]
+    ],
+    "coins": [
+      [
+        5,
+        8
+      ],
+      [
+        8,
+        5
+      ],
+      [
+        11,
+        8
+      ],
+      [
+        5,
+        11
+      ],
+      [
+        5,
+        14
+      ],
+      [
+        14,
+        17
+      ],
+      [
+        11,
+        20
+      ],
+      [
+        5,
+        23
+      ],
+      [
+        5,
+        26
+      ],
+      [
+        11,
+        32
+      ]
+    ],
+    "gates": [
+      {
+        "id": "gate_star",
+        "blocks": [
+          [
+            3,
+            7
+          ],
+          [
+            3,
+            8
+          ]
+        ],
+        "open": false,
+        "label": "STAR LOCK"
+      },
+      {
+        "id": "gate_bridge",
+        "blocks": [
+          [
+            13,
+            9
+          ],
+          [
+            14,
+            9
+          ]
+        ],
+        "open": false,
+        "label": "BRIDGE GATE"
+      },
+      {
+        "id": "gate_trap",
+        "blocks": [
+          [
+            6,
+            10
+          ],
+          [
+            6,
+            11
+          ]
+        ],
+        "open": true,
+        "initialOpen": true,
+        "label": "TRAP GATE"
+      }
+    ],
+    "switches": [
+      {
+        "id": "sw_star_gate",
+        "hero": "bulldog",
+        "x": 11,
+        "y": 2,
+        "side": "top",
+        "color": "#00e676",
+        "targets": [
+          "gate_star"
+        ],
+        "msg": "Green Switch! Bulldog Unlocked Cherry's Star!"
+      },
+      {
+        "id": "sw_bridge",
+        "hero": "tom",
+        "x": 17,
+        "y": 11,
+        "side": "bottom",
+        "color": "#00e676",
+        "targets": [
+          "gate_bridge",
+          "laser_top"
+        ],
+        "msg": "Green Switch! Tom Opened the Bridge & Shut Off Laser!"
+      },
+      {
+        "id": "sw_trap",
+        "hero": "cherry",
+        "x": 2,
+        "y": 11,
+        "side": "left",
+        "color": "#00e676",
+        "targets": [
+          "saw_mid"
+        ],
+        "closeTargets": [
+          "gate_trap"
+        ],
+        "msg": "Betrayal Twist! Saw Retracted \u2014 Cherry Trapped!"
+      },
+      {
+        "id": "sw_rescue",
+        "hero": "bulldog",
+        "x": 8,
+        "y": 14,
+        "side": "bottom",
+        "color": "#00e676",
+        "targets": [
+          "gate_trap"
+        ],
+        "msg": "Rescue Switch! Bulldog Freed Cherry!"
+      },
+      {
+        "id": "sw_mid",
+        "hero": "cherry",
+        "x": 2,
+        "y": 17,
+        "side": "left",
+        "color": "#00e676",
+        "targets": [
+          "sp_mid"
+        ],
+        "msg": "Green Switch! Cherry Cleared Mid Spikes!"
+      },
+      {
+        "id": "sw_exit",
+        "hero": "cherry",
+        "x": 11,
+        "y": 29,
+        "side": "top",
+        "color": "#00e676",
+        "targets": [
+          "sp_exit"
+        ],
+        "msg": "Final Switch! Cherry Cleared Exit Spikes!"
+      }
+    ],
+    "spikes": [
+      {
+        "id": "sp_mid",
+        "x": 8,
+        "y": 17,
+        "dir": "h"
+      },
+      {
+        "id": "sp_exit",
+        "x": 14,
+        "y": 32,
+        "dir": "h"
+      }
+    ],
+    "autoPlan": [
+      {
+        "focus": 2,
+        "camFocus": [
+          6.5,
+          5.5
+        ],
+        "pauseMs": 420,
+        "parallel": [
+          {
+            "h": 2,
+            "to": [
+              0,
+              2
+            ],
+            "look": [
+              1,
+              0
+            ],
+            "emo": "sad",
+            "emoSec": 1.6,
+            "speedMul": 0.96
+          },
+          {
+            "h": 3,
+            "to": [
+              2,
+              0
+            ],
+            "speedMul": 0.96
+          },
+          {
+            "h": 1,
+            "to": [
+              5,
+              1
+            ],
+            "speedMul": 0.94
+          }
+        ]
+      },
+      {
+        "h": 3,
+        "focus": 3,
+        "to": [
+          3,
+          0
+        ],
+        "camFocus": [
+          7.5,
+          5.0
+        ],
+        "pauseMs": 360,
+        "speedMul": 0.96
+      },
+      {
+        "focus": 1,
+        "camFocus": [
+          14.5,
+          6.5
+        ],
+        "pauseMs": 380,
+        "parallel": [
+          {
+            "h": 1,
+            "waitLaserOn": 0,
+            "touchLaser": true,
+            "to": [
+              5,
+              2
+            ],
+            "speedMul": 0.96
+          },
+          {
+            "h": 2,
+            "to": [
+              3,
+              2
+            ],
+            "emo": "laugh",
+            "emoSec": 1.2,
+            "speedMul": 1.0
+          },
+          {
+            "h": 3,
+            "to": [
+              2,
+              1
+            ],
+            "speedMul": 0.96
+          }
+        ]
+      },
+      {
+        "focus": 1,
+        "camFocus": [
+          14.5,
+          6.5
+        ],
+        "pauseMs": 220,
+        "parallel": [
+          {
+            "h": 1,
+            "to": [
+              4,
+              1
+            ],
+            "minT": 3100,
+            "speedMul": 0.98
+          },
+          {
+            "h": 2,
+            "to": [
+              4,
+              2
+            ],
+            "speedMul": 0.96
+          },
+          {
+            "h": 3,
+            "to": [
+              3,
+              2
+            ],
+            "speedMul": 0.98
+          }
+        ]
+      },
+      {
+        "h": 1,
+        "focus": 1,
+        "to": [
+          5,
+          3
+        ],
+        "camFocus": [
+          14.8,
+          9.8
+        ],
+        "pauseMs": 420,
+        "speedMul": 0.98
+      },
+      {
+        "focus": 1,
+        "camBoss": "redfox",
+        "pauseMs": 220,
+        "parallel": [
+          {
+            "h": 1,
+            "to": [
+              3,
+              3
+            ],
+            "look": [
+              -1,
+              0
+            ],
+            "speedMul": 0.98
+          },
+          {
+            "h": 3,
+            "to": [
+              4,
+              3
+            ],
+            "speedMul": 1.0
+          },
+          {
+            "h": 2,
+            "to": [
+              4,
+              2
+            ],
+            "speedMul": 0.96
+          }
+        ]
+      },
+      {
+        "h": 1,
+        "focus": 1,
+        "to": [
+          3,
+          3
+        ],
+        "look": [
+          -1,
+          0
+        ],
+        "camBoss": "redfox",
+        "key": "shield_throw",
+        "targetBoss": "redfox",
+        "pauseMs": 820,
+        "speedMul": 0.98
+      },
+      {
+        "focus": 2,
+        "camFocus": [
+          10.5,
+          12.5
+        ],
+        "pauseMs": 200,
+        "parallel": [
+          {
+            "h": 2,
+            "to": [
+              3,
+              4
+            ],
+            "speedMul": 1.02
+          },
+          {
+            "h": 1,
+            "to": [
+              2,
+              3
+            ],
+            "speedMul": 0.98
+          },
+          {
+            "h": 3,
+            "to": [
+              3,
+              3
+            ],
+            "speedMul": 0.98
+          }
+        ]
+      },
+      {
+        "focus": 2,
+        "camFocus": [
+          5.0,
+          11.0
+        ],
+        "pauseMs": 520,
+        "parallel": [
+          {
+            "h": 2,
+            "to": [
+              0,
+              3
+            ],
+            "speedMul": 1.02
+          },
+          {
+            "h": 1,
+            "to": [
+              2,
+              3
+            ],
+            "speedMul": 0.98
+          },
+          {
+            "h": 3,
+            "to": [
+              3,
+              3
+            ],
+            "speedMul": 0.98
+          }
+        ]
+      },
+      {
+        "focus": 3,
+        "camFocus": [
+          7.2,
+          12.5
+        ],
+        "pauseMs": 440,
+        "parallel": [
+          {
+            "h": 3,
+            "to": [
+              2,
+              4
+            ],
+            "speedMul": 1.0
+          },
+          {
+            "h": 1,
+            "to": [
+              2,
+              3
+            ],
+            "speedMul": 0.98
+          }
+        ]
+      },
+      {
+        "focus": 2,
+        "camFocus": [
+          5.5,
+          16.5
+        ],
+        "pauseMs": 360,
+        "parallel": [
+          {
+            "h": 2,
+            "to": [
+              1,
+              5
+            ],
+            "look": [
+              1,
+              0
+            ],
+            "speedMul": 1.06
+          },
+          {
+            "h": 3,
+            "to": [
+              1,
+              4
+            ],
+            "speedMul": 1.02
+          },
+          {
+            "h": 1,
+            "to": [
+              2,
+              4
+            ],
+            "speedMul": 1.02
+          }
+        ]
+      },
+      {
+        "focus": 2,
+        "camFocus": [
+          5.0,
+          17.0
+        ],
+        "pauseMs": 440,
+        "parallel": [
+          {
+            "h": 2,
+            "to": [
+              0,
+              5
+            ],
+            "speedMul": 1.02
+          },
+          {
+            "h": 3,
+            "to": [
+              1,
+              4
+            ],
+            "speedMul": 1.0
+          },
+          {
+            "h": 1,
+            "to": [
+              2,
+              4
+            ],
+            "speedMul": 1.0
+          }
+        ]
+      },
+      {
+        "focus": 1,
+        "camFocus": [
+          14.5,
+          20.5
+        ],
+        "pauseMs": 180,
+        "parallel": [
+          {
+            "h": 1,
+            "to": [
+              5,
+              7
+            ],
+            "speedMul": 1.12
+          },
+          {
+            "h": 3,
+            "to": [
+              4,
+              6
+            ],
+            "speedMul": 1.06
+          },
+          {
+            "h": 2,
+            "to": [
+              5,
+              6
+            ],
+            "speedMul": 1.06
+          }
+        ]
+      },
+      {
+        "focus": 1,
+        "camBoss": "blackfox",
+        "pauseMs": 180,
+        "parallel": [
+          {
+            "h": 1,
+            "to": [
+              2,
+              6
+            ],
+            "look": [
+              -1,
+              0
+            ],
+            "speedMul": 1.08
+          },
+          {
+            "h": 3,
+            "to": [
+              3,
+              6
+            ],
+            "speedMul": 1.04
+          },
+          {
+            "h": 2,
+            "to": [
+              4,
+              6
+            ],
+            "speedMul": 1.04
+          }
+        ]
+      },
+      {
+        "h": 1,
+        "focus": 1,
+        "to": [
+          2,
+          6
+        ],
+        "look": [
+          -1,
+          0
+        ],
+        "camBoss": "blackfox",
+        "key": "shield_throw",
+        "targetBoss": "blackfox",
+        "pauseMs": 660,
+        "speedMul": 1.02
+      },
+      {
+        "h": 1,
+        "focus": 1,
+        "to": [
+          1,
+          6
+        ],
+        "look": [
+          -1,
+          0
+        ],
+        "camBoss": "blackfox",
+        "sacrificeToBoss": "blackfox",
+        "dmg": 1,
+        "pauseMs": 860,
+        "speedMul": 1.02
+      },
+      {
+        "focus": 3,
+        "camBoss": "blackfox",
+        "pauseMs": 180,
+        "parallel": [
+          {
+            "h": 3,
+            "to": [
+              3,
+              7
+            ],
+            "key": "7",
+            "speedMul": 1.04
+          },
+          {
+            "h": 2,
+            "to": [
+              3,
+              6
+            ],
+            "speedMul": 1.02
+          }
+        ]
+      },
+      {
+        "h": 3,
+        "focus": 3,
+        "to": [
+          2,
+          6
+        ],
+        "look": [
+          -1,
+          0
+        ],
+        "camBoss": "blackfox",
+        "key": "8",
+        "targetBoss": "blackfox",
+        "pauseMs": 720,
+        "speedMul": 1.04
+      },
+      {
+        "focus": 3,
+        "camFocus": [
+          5.5,
+          25.5
+        ],
+        "pauseMs": 180,
+        "parallel": [
+          {
+            "h": 3,
+            "to": [
+              0,
+              8
+            ],
+            "speedMul": 1.08
+          },
+          {
+            "h": 2,
+            "to": [
+              2,
+              7
+            ],
+            "speedMul": 1.06
+          }
+        ]
+      },
+      {
+        "h": 3,
+        "focus": 3,
+        "to": [
+          2,
+          8
+        ],
+        "look": [
+          0,
+          1
+        ],
+        "camBoss": "buffalo",
+        "key": "shield_throw",
+        "targetBoss": "buffalo",
+        "pauseMs": 660,
+        "speedMul": 1.04
+      },
+      {
+        "h": 3,
+        "focus": 3,
+        "to": [
+          2,
+          9
+        ],
+        "look": [
+          0,
+          1
+        ],
+        "camBoss": "buffalo",
+        "sacrificeToBoss": "buffalo",
+        "dmg": 1,
+        "pauseMs": 860,
+        "speedMul": 1.04
+      },
+      {
+        "h": 2,
+        "focus": 2,
+        "to": [
+          4,
+          8
+        ],
+        "key": "7",
+        "camBoss": "buffalo",
+        "pauseMs": 180,
+        "speedMul": 1.08
+      },
+      {
+        "h": 2,
+        "focus": 2,
+        "to": [
+          2,
+          8
+        ],
+        "look": [
+          0,
+          1
+        ],
+        "camBoss": "buffalo",
+        "key": "8",
+        "targetBoss": "buffalo",
+        "pauseMs": 720,
+        "speedMul": 1.06
+      },
+      {
+        "h": 2,
+        "focus": 2,
+        "to": [
+          3,
+          10
+        ],
+        "look": [
+          1,
+          0
+        ],
+        "camFocus": [
+          13.5,
+          30.5
+        ],
+        "pauseMs": 280,
+        "speedMul": 1.08
+      },
+      {
+        "h": 2,
+        "focus": 2,
+        "to": [
+          3,
+          9
+        ],
+        "camFocus": [
+          13.5,
+          30.5
+        ],
+        "pauseMs": 440,
+        "speedMul": 1.06
+      },
+      {
+        "h": 2,
+        "focus": 2,
+        "to": [
+          5,
+          10
+        ],
+        "camFocus": [
+          14.5,
+          31.0
+        ],
+        "pauseMs": 520,
+        "speedMul": 1.08
+      }
+    ]
   }
 ];

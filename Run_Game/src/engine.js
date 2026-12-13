@@ -1,29 +1,145 @@
 (function (global) {
   "use strict";
 
-  const LOGICAL_WIDTH = 1080;
-  const LOGICAL_HEIGHT = 1920;
-  const VANISHING_X = 540;
-  const VANISHING_Y = 455;
-  const PLAYER_Y = 1560;
-  const ROAD_HALF_WIDTH_AT_PLAYER = 445; // 890px wide two-lane road
-
   const STATES = {
     TITLE: "TITLE",
     PLAYING: "PLAYING",
+    SUBSCRIBE_PAUSE: "SUBSCRIBE_PAUSE",
     BOSS_FIGHT: "BOSS_FIGHT",
     RESULT_WIN: "RESULT_WIN",
     RESULT_LOSE: "RESULT_LOSE"
   };
 
+  function buildLayoutConfig(ratio) {
+    if (ratio === "16:9") {
+      return {
+        ratio: "16:9",
+        w: 1920,
+        h: 1080,
+        vx: 960,
+        vy: 382,
+        playerY: 995,
+        roadHalfW: 790,
+        roadMinScale: 0.27,
+        roadCurvePow: 1.60,
+        slotSize: 124,
+        slotGap: 20,
+        slotY: 28,
+        hudHeroX: 225,
+        hudBossX: 1695,
+        hudMascotY: 252,
+        hudMascotH: 275,
+        stickerX: 380,
+        stickerY: 392,
+        stickerW: 700,
+        stickerH: 463,
+        heroScale: 0.60,
+        distantBossH: 275,
+        bossFightY: 805,
+        dustBaseH: 420,
+        dustGroundY: 970,
+        dustGroundRx: 230,
+        resultY: 390,
+        winResultY: 422,
+        resultFontPx: 96,
+        winBossX: 1020,
+        winBossY: 335,
+        winBossH: 175,
+        winRobloxX: 455,
+        winRobloxY: 850,
+        winRobloxH: 430,
+        winGtaX: 1450,
+        winGtaY: 755,
+        winGtaH: 355,
+        stage2CapyX: 430,
+        stage2CapyY: 645,
+        stage2CapyH: 265,
+        winHeroY: 1045,
+        winHeroScale: 0.70,
+        winAuraY: 855,
+        winAuraR: 285,
+        loseHeroX: 660,
+        loseHeroY: 690,
+        loseHeroH: 185,
+        loseBossY: 1005,
+        loseBossH: 420,
+        loseXY: 570,
+        loseXSize: 215,
+        floatOffset: 245,
+        burstOffset: 120
+      };
+    }
+
+    return {
+      ratio: "9:16",
+      w: 1080,
+      h: 1920,
+      vx: 540,
+      vy: 505,
+      playerY: 1585,
+      roadHalfW: 540,
+      roadMinScale: 0.37,
+      roadCurvePow: 1.58,
+      slotSize: 174,
+      slotGap: 18,
+      slotY: 46,
+      hudHeroX: 150,
+      hudBossX: 930,
+      hudMascotY: 404,
+      hudMascotH: 305,
+      stickerX: 460,
+      stickerY: 508,
+      stickerW: 860,
+      stickerH: 569,
+      heroScale: 1.02,
+      distantBossH: 465,
+      bossFightY: 1360,
+      dustBaseH: 680,
+      dustGroundY: 1575,
+      dustGroundRx: 310,
+      resultY: 648,
+      winResultY: 610,
+      resultFontPx: 124,
+      winBossX: 615,
+      winBossY: 482,
+      winBossH: 240,
+      winRobloxX: 235,
+      winRobloxY: 1235,
+      winRobloxH: 535,
+      winGtaX: 815,
+      winGtaY: 1105,
+      winGtaH: 415,
+      stage2CapyX: 205,
+      stage2CapyY: 965,
+      stage2CapyH: 345,
+      winHeroY: 1765,
+      winHeroScale: 1.16,
+      winAuraY: 1465,
+      winAuraR: 430,
+      loseHeroX: 280,
+      loseHeroY: 1055,
+      loseHeroH: 265,
+      loseBossY: 1625,
+      loseBossH: 650,
+      loseXY: 895,
+      loseXSize: 315,
+      floatOffset: 385,
+      burstOffset: 195
+    };
+  }
+
   class ModularRunnerEngine {
-    constructor(canvas, theme, assets, audio) {
+    constructor(canvas, theme, assets, audio, callbacks = {}) {
       this.canvas = canvas;
       this.ctx = canvas.getContext("2d");
       this.theme = theme;
       this.assets = assets;
       this.audio = audio;
-      this.vfx = new global.VFXEngine(LOGICAL_WIDTH, LOGICAL_HEIGHT, VANISHING_X, VANISHING_Y);
+      this.onGameEnd = typeof callbacks.onGameEnd === "function" ? callbacks.onGameEnd : null;
+      this.onAfterRender = typeof callbacks.onAfterRender === "function" ? callbacks.onAfterRender : null;
+
+      this.layout = buildLayoutConfig("9:16");
+      this.vfx = new global.VFXEngine(this.layout.w, this.layout.h, this.layout.vx, this.layout.vy);
 
       this.state = STATES.TITLE;
       this.playCount = 0;
@@ -32,11 +148,6 @@
 
       this.clock = 0;
       this.trackScroll = 0;
-
-      // Button bounds in 1080x1920 coords
-      this.muteBtn = { x: 984, y: 42, w: 68, h: 68 };
-      this.startBtn = { x: 260, y: 1660, w: 560, h: 132 };
-      this.restartBtn = { x: 270, y: 1685, w: 540, h: 128 };
 
       // Input state (supports both drag AND left/right tap + Arrow/A/D keys)
       this.pointerDown = false;
@@ -49,12 +160,45 @@
       this._bindInput();
     }
 
+    setAspectRatio(ratio) {
+      const next = buildLayoutConfig(ratio);
+      if (next.ratio !== this.layout.ratio) {
+        this.layout = next;
+        this.vfx.resize(next.w, next.h, next.vx, next.vy);
+        if (this.state === STATES.BOSS_FIGHT) {
+          this.vfx.initBossFight(next.vx, next.bossFightY);
+        } else if (this.state === STATES.RESULT_WIN) {
+          this.vfx.spawnWinConfetti(155);
+        }
+      }
+    }
+
+    setLevel(theme, resetPlayCount = true) {
+      this.theme = theme;
+      if (resetPlayCount) this.playCount = 0;
+      this.audio.stopAll();
+      if (this.assets.resetStickerVideo) this.assets.resetStickerVideo();
+      this._initRunState();
+    }
+
+    returnToMenu() {
+      this.audio.stopAll();
+      if (this.assets.resetStickerVideo) this.assets.resetStickerVideo();
+      this.state = STATES.TITLE;
+      this.pointerDown = false;
+      this.activePointerId = null;
+      this._initRunState();
+    }
+
     _initRunState() {
-      this.stage = this.theme.startStage; // Default 0
+      this.stage = this.theme.startStage;
       this.positiveStreak = 0;
       this.runTime = 0;
       this.stateTime = 0;
       this.decisionsCompleted = 0;
+      this.bossCloudStarted = false;
+      this.bossShakeStep = -1;
+      this.subscribeShown = false;
 
       this.playerNormX = 0.0;
       this.targetNormX = 0.0;
@@ -71,7 +215,9 @@
         popTimer: 0
       }));
 
-      this.timeline = global.buildLevel2Timeline(this.playCount);
+      this.timeline = global.buildLevelTimeline
+        ? global.buildLevelTimeline(this.theme, this.playCount)
+        : global.buildLevel2Timeline(this.playCount);
       this.vfx.reset();
     }
 
@@ -79,12 +225,21 @@
       if (this.rafId !== null) return;
       this.lastTimestamp = performance.now();
       const tick = (now) => {
+        if (this.rafId === null) return;
         const rawDt = (now - this.lastTimestamp) / 1000;
         this.lastTimestamp = now;
         const dt = Math.min(0.05, Math.max(0.0001, rawDt));
-        this.update(dt);
-        this.render();
-        this.rafId = requestAnimationFrame(tick);
+        try {
+          this.update(dt);
+          this.render();
+          if (this.onAfterRender) this.onAfterRender();
+        } catch (err) {
+          console.warn("Engine tick error:", err);
+        } finally {
+          if (this.rafId !== null) {
+            this.rafId = requestAnimationFrame(tick);
+          }
+        }
       };
       this.rafId = requestAnimationFrame(tick);
     }
@@ -94,56 +249,34 @@
         cancelAnimationFrame(this.rafId);
         this.rafId = null;
       }
-      this.audio.stopBgm();
-      this.audio.clearScheduled();
+      this.audio.stopAll();
+      if (this.assets.resetStickerVideo) this.assets.resetStickerVideo();
     }
 
-    // ==================== INPUT HANDLING (SECTION 10) ====================
+    // ==================== INPUT HANDLING ====================
     _toLogicalPoint(clientX, clientY) {
       const rect = this.canvas.getBoundingClientRect();
       return {
-        x: (clientX - rect.left) * (LOGICAL_WIDTH / Math.max(1, rect.width)),
-        y: (clientY - rect.top) * (LOGICAL_HEIGHT / Math.max(1, rect.height))
+        x: (clientX - rect.left) * (this.layout.w / Math.max(1, rect.width)),
+        y: (clientY - rect.top) * (this.layout.h / Math.max(1, rect.height))
       };
-    }
-
-    _hitBox(pt, box) {
-      return pt.x >= box.x && pt.x <= box.x + box.w && pt.y >= box.y && pt.y <= box.y + box.h;
     }
 
     _bindInput() {
       this.canvas.addEventListener("pointerdown", (e) => {
+        if (this.state !== STATES.PLAYING) return;
         e.preventDefault();
         this.audio.unlock();
         const pt = this._toLogicalPoint(e.clientX, e.clientY);
 
-        if (this._hitBox(pt, this.muteBtn)) {
-          this.audio.toggleMute();
-          return;
-        }
-
-        if (this.state === STATES.TITLE) {
-          this.startGame();
-          return;
-        }
-
-        if ((this.state === STATES.RESULT_WIN || this.state === STATES.RESULT_LOSE) && this.stateTime > 0.35) {
-          if (this._hitBox(pt, this.restartBtn)) {
-            this.restartGame();
-          }
-          return;
-        }
-
-        if (this.state === STATES.PLAYING) {
-          this.pointerDown = true;
-          this.activePointerId = e.pointerId;
-          this.pointerStartX = pt.x;
-          this.lastPointerX = pt.x;
-          this.pointerMoved = false;
-          try {
-            this.canvas.setPointerCapture(e.pointerId);
-          } catch (_) {}
-        }
+        this.pointerDown = true;
+        this.activePointerId = e.pointerId;
+        this.pointerStartX = pt.x;
+        this.lastPointerX = pt.x;
+        this.pointerMoved = false;
+        try {
+          this.canvas.setPointerCapture(e.pointerId);
+        } catch (_) { }
       });
 
       this.canvas.addEventListener("pointermove", (e) => {
@@ -155,16 +288,15 @@
         if (Math.abs(pt.x - this.pointerStartX) > 14) {
           this.pointerMoved = true;
         }
-        const normDelta = dx / (ROAD_HALF_WIDTH_AT_PLAYER * 0.90);
+        const normDelta = dx / (this.layout.roadHalfW * 0.90);
         this.targetNormX = Math.max(-0.68, Math.min(0.68, this.targetNormX + normDelta));
       });
 
       const endPointer = (e) => {
         if (e.pointerId !== this.activePointerId) return;
-        // Optional left/right screen-side tap when user taps without dragging (Section 10)
         if (this.state === STATES.PLAYING && this.pointerDown && !this.pointerMoved) {
           const pt = this._toLogicalPoint(e.clientX, e.clientY);
-          this.targetNormX = pt.x < VANISHING_X ? -0.52 : 0.52;
+          this.targetNormX = pt.x < this.layout.vx ? -0.52 : 0.52;
         }
         this.pointerDown = false;
         this.activePointerId = null;
@@ -180,17 +312,7 @@
 
         if (e.key === "m" || e.key === "M") {
           this.audio.toggleMute();
-          return;
-        }
-
-        if (this.state === STATES.TITLE && (e.key === " " || e.key === "Enter")) {
-          this.startGame();
-          return;
-        }
-
-        if ((this.state === STATES.RESULT_WIN || this.state === STATES.RESULT_LOSE) &&
-            this.stateTime > 0.35 && (e.key === " " || e.key === "Enter")) {
-          this.restartGame();
+          if (typeof global.syncDockMuteUI === "function") global.syncDockMuteUI();
           return;
         }
 
@@ -205,63 +327,101 @@
     }
 
     // ==================== STATE TRANSITIONS ====================
-    startGame() {
+    startGame(themeOverride = null) {
+      if (themeOverride) {
+        this.theme = themeOverride;
+      }
       this.audio.unlock();
+      this.audio.stopAll();
       this._initRunState();
       this.state = STATES.PLAYING;
-      this.audio.playStartChime();
-      this.audio.startBgm("run");
+      this.audio.playStart();
     }
 
     restartGame() {
       this.playCount += 1;
-      this.audio.stopBgm();
-      this.audio.clearScheduled();
-      this._initRunState();
-      this.state = STATES.PLAYING;
-      this.audio.playStartChime();
-      this.audio.startBgm("run");
+      this.startGame();
+    }
+
+    _enterSubscribePause() {
+      this.state = STATES.SUBSCRIBE_PAUSE;
+      this.stateTime = 0;
+      this.subscribeWallStart = performance.now();
+      this.subscribeShown = true;
+      this.pointerDown = false;
+      const vid = this.assets.getStickerVideo ? this.assets.getStickerVideo() : null;
+      if (vid) {
+        try { vid.currentTime = 0; } catch (_) { }
+        vid.play().catch(() => { });
+      }
+      if (this.audio.playSubscribeMeme) {
+        this.audio.playSubscribeMeme();
+      }
     }
 
     _enterBossFight() {
       this.state = STATES.BOSS_FIGHT;
       this.stateTime = 0;
+      this.bossCloudStarted = false;
       this.pointerDown = false;
-      this.audio.setBgmMode("boss");
-      this.audio.playBossFightSequence();
-      this.vfx.initBossFight(VANISHING_X, 1340);
+      // Stop Phonk BGM immediately when boss encounter starts; collision + fight audio fires when cloud erupts
+      this.audio.playBossChargeCue();
+      this.vfx.initBossFight(this.layout.vx, this.layout.bossFightY);
     }
 
     _enterResultScreen() {
       this.stateTime = 0;
+      this.vfx.floatingTexts.length = 0;
       this.vfx.fightStars.length = 0;
       this.vfx.fightPuffs.length = 0;
       this.audio.stopBgm();
       this.audio.clearScheduled();
 
-      if (this.stage >= this.theme.winStage) {
+      const isWin = this.stage >= this.theme.winStage;
+      if (isWin) {
         this.state = STATES.RESULT_WIN;
-        this.vfx.spawnWinConfetti(155);
-        this.audio.playWin();
+        this.vfx.spawnWinConfetti(96);
+        this.audio.playVictorySequence();
       } else {
         this.state = STATES.RESULT_LOSE;
         this.vfx.triggerShake(0.35, 18);
-        this.audio.playLose();
+        this.audio.playDefeatSequence();
+      }
+
+      if (this.onGameEnd) {
+        this.onGameEnd(isWin);
       }
     }
 
     // ==================== PERSPECTIVE PROJECTION ====================
     projectZ(z) {
+      const L = this.layout;
       const clampedZ = Math.max(0, Math.min(1.18, z));
-      const perspective = Math.pow(clampedZ, 2.2);
-      const y = VANISHING_Y + perspective * (PLAYER_Y - VANISHING_Y);
-      const scale = 0.16 + 0.84 * perspective;
-      const trackHalfW = ROAD_HALF_WIDTH_AT_PLAYER * scale;
+      const perspective = Math.pow(clampedZ, L.roadCurvePow);
+      const y = L.vy + perspective * (L.playerY - L.vy);
+      const scale = L.roadMinScale + (1 - L.roadMinScale) * perspective;
+      const trackHalfW = L.roadHalfW * scale;
       return { z: clampedZ, perspective, y, scale, trackHalfW };
     }
 
     // ==================== UPDATE ====================
     update(dt) {
+      if (this.state === STATES.SUBSCRIBE_PAUSE) {
+        this.stateTime += dt;
+        const wallElapsedSec = this.subscribeWallStart ? (performance.now() - this.subscribeWallStart) / 1000 : this.stateTime;
+        const vid = this.assets.getStickerVideo ? this.assets.getStickerVideo() : null;
+        if (vid && vid.paused && !vid.ended && wallElapsedSec < 5.90) {
+          vid.play().catch(() => { });
+        }
+        const dur = this.timeline.subscribeStickerDuration || 6.2;
+        if (wallElapsedSec >= dur || (vid && vid.ended && wallElapsedSec >= 1.5)) {
+          if (this.assets.resetStickerVideo) this.assets.resetStickerVideo();
+          this.state = STATES.PLAYING;
+          this.stateTime = 0;
+        }
+        return;
+      }
+
       this.clock += dt;
       this.stateTime += dt;
 
@@ -283,18 +443,31 @@
 
       if (this.state === STATES.PLAYING) {
         this.runTime += dt;
-        const speedMult = this.runTime < 1.2 ? 0.8 + (this.runTime / 1.2) * 0.75 : 1.55;
+        const baseSpeed = this.theme.speedMult || 1.95;
+        let stageSpeedFactor = 1.05;
+        if (this.decisionsCompleted === 0 || this.decisionsCompleted >= 4) {
+          stageSpeedFactor = 1.30;
+        } else if (this.decisionsCompleted === 1 || this.decisionsCompleted === 2) {
+          stageSpeedFactor = 1.05;
+        } else if (this.decisionsCompleted === 3 && !this.subscribeShown) {
+          stageSpeedFactor = 1.10;
+        }
+        const targetSpeed = baseSpeed * stageSpeedFactor;
+        const speedMult = this.runTime < 0.45 ? 1.15 + (this.runTime / 0.45) * (targetSpeed - 1.15) : targetSpeed;
         this.trackScroll = (this.trackScroll + dt * speedMult) % 1;
         this.vfx.update(dt);
 
-        // Smooth delta-time horizontal lane interpolation (never instantaneous teleport)
-        const lerpAlpha = 1 - Math.pow(1 - 0.18, dt * 60);
+        const lerpAlpha = 1 - Math.pow(1 - 0.28, dt * 60);
         this.prevPlayerNormX = this.playerNormX;
         this.playerNormX += (this.targetNormX - this.playerNormX) * lerpAlpha;
         this.playerNormX = Math.max(-0.68, Math.min(0.68, this.playerNormX));
         this.playerVelX = (this.playerNormX - this.prevPlayerNormX) / dt;
 
         this._updateObstaclesAndCollisions();
+
+        if (this.state === STATES.SUBSCRIBE_PAUSE) {
+          return;
+        }
 
         if (this.runTime >= this.timeline.bossFightStart) {
           this._enterBossFight();
@@ -309,7 +482,18 @@
         const chargeDur = this.timeline.bossChargeDuration;
         const dustDur = this.timeline.dustCloudDuration;
         if (this.stateTime >= chargeDur) {
-          this.vfx.triggerShake(0.08, 12);
+          if (!this.bossCloudStarted) {
+            this.bossCloudStarted = true;
+            this.bossShakeStep = 0;
+            this.vfx.triggerShake(0.14, 10);
+            this.audio.playBossFightSequence(dustDur);
+          } else {
+            const step = Math.floor((this.stateTime - chargeDur) / 0.26);
+            if (step > this.bossShakeStep) {
+              this.bossShakeStep = step;
+              this.vfx.triggerShake(0.11, 8);
+            }
+          }
         }
         if (this.stateTime >= chargeDur + dustDur) {
           this._enterResultScreen();
@@ -323,8 +507,9 @@
     }
 
     _updateObstaclesAndCollisions() {
+      const L = this.layout;
       const items = this.timeline.items;
-      const playerScreenX = VANISHING_X + this.playerNormX * ROAD_HALF_WIDTH_AT_PLAYER;
+      const playerScreenX = L.vx + this.playerNormX * L.roadHalfW;
 
       for (let i = 0; i < items.length; i++) {
         const item = items[i];
@@ -332,8 +517,13 @@
         const z = (this.runTime - item.spawnTime) / (item.hitTime - item.spawnTime);
 
         if (item.type === "gate_pair") {
-          // Section 5: Narrow single-lane hitbox ensures one selection per pair, never double collision
-          if (z >= 0.92) {
+          // Trigger mid-game Subscribe pause cleanly right BEFORE Stage/Gate 4 merges with the Hero,
+          // so no +1/-1 floating text or WOW/Shit audio plays right before/during the sticker.
+          if (!this.subscribeShown && item.slotIndex === 3 && z >= 0.80) {
+            this._enterSubscribePause();
+            return;
+          }
+          if (z >= 0.97) {
             item.triggered = true;
             this.decisionsCompleted += 1;
             const chosenSide = this.playerNormX < 0 ? "left" : "right";
@@ -343,24 +533,23 @@
               this.stage = Math.min(this.theme.maxStage, this.stage + 1);
               this.positiveStreak += 1;
               this.hudSlots[item.slotIndex] = { icon: "icon_good", popTimer: 0.34 };
-              this.spritePopTimer = 0.18; // 1.0 -> 1.2 -> 1.0
+              this.spritePopTimer = 0.18;
               this.audio.playPositiveGate(this.positiveStreak - 1);
-              this.vfx.spawnFloatingText(this.theme.goodFloatText, playerScreenX, PLAYER_Y - 380, "#4ade80", "#052e16");
-              this.vfx.spawnBurst(playerScreenX, PLAYER_Y - 190, ["#22c55e", "#fde047", "#ffffff"], 22);
+              this.vfx.spawnFloatingText(this.theme.goodFloatText, playerScreenX, L.playerY - L.floatOffset, "#4ade80", "#052e16");
+              this.vfx.spawnBurst(playerScreenX, L.playerY - L.burstOffset, ["#22c55e", "#fde047", "#ffffff"], 22);
             } else {
               this.stage = Math.max(this.theme.minStage, this.stage - 1);
               this.positiveStreak = 0;
               this.hudSlots[item.slotIndex] = { icon: "icon_bad", popTimer: 0.34 };
               this.spriteSquashTimer = 0.24;
               this.audio.playNegativeGate();
-              this.vfx.spawnFloatingText(this.theme.badFloatText, playerScreenX, PLAYER_Y - 380, "#ef4444", "#450a0a");
-              this.vfx.spawnBurst(playerScreenX, PLAYER_Y - 190, ["#ef4444", "#f97316", "#facc15"], 18);
+              this.vfx.spawnFloatingText(this.theme.badFloatText, playerScreenX, L.playerY - L.floatOffset, "#ef4444", "#450a0a");
+              this.vfx.spawnBurst(playerScreenX, L.playerY - L.burstOffset, ["#ef4444", "#f97316", "#facc15"], 18);
             }
           }
         } else if (item.type === "hazard") {
-          if (z >= 0.92 && z <= 1.04 && this.hazardInvulnTimer <= 0) {
+          if (z >= 0.96 && z <= 1.03 && this.hazardInvulnTimer <= 0) {
             const laneCenter = item.lane === "left" ? -0.52 : 0.52;
-            // Forgiving 75% width hitbox
             if (Math.abs(this.playerNormX - laneCenter) <= 0.32) {
               item.triggered = true;
               this.stage = Math.max(this.theme.minStage, this.stage - 1);
@@ -369,8 +558,8 @@
               this.hazardInvulnTimer = 0.50;
               this.vfx.triggerShake(0.30, 18);
               this.audio.playHazardHit();
-              this.vfx.spawnFloatingText(this.theme.hazardFloatText, playerScreenX, PLAYER_Y - 380, "#ef4444", "#450a0a");
-              this.vfx.spawnBurst(playerScreenX, PLAYER_Y - 90, ["#ef4444", "#e2e8f0", "#f97316"], 20);
+              this.vfx.spawnFloatingText(this.theme.hazardFloatText, playerScreenX, L.playerY - L.floatOffset, "#ef4444", "#450a0a");
+              this.vfx.spawnBurst(playerScreenX, L.playerY - L.burstOffset * 0.5, ["#ef4444", "#e2e8f0", "#f97316"], 20);
             }
           }
         }
@@ -380,26 +569,47 @@
     // ==================== RENDERING ====================
     render() {
       const ctx = this.ctx;
+      const L = this.layout;
+      const sx = this.canvas.width / L.w;
+      const sy = this.canvas.height / L.h;
+
       ctx.save();
+      ctx.setTransform(sx, 0, 0, sy, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
 
       const shake = this.vfx.getShakeOffset();
       ctx.translate(shake.x, shake.y);
 
-      // 1. Clean grey-beige background (Section 17 & Ref 1-6)
+      // 1. Clean grey-beige background
       this._drawBackground(ctx);
 
-      // 2. Wide flat grey two-lane road + red-and-white striped borders (Section 4)
+      // 2. Wide flat grey two-lane road + red-and-white striped borders
       this._drawRoad(ctx);
 
-      // 3. Distant Boss at finish line + approaching gates & hazards (Section 3, 5, 12)
+      // 3. Distant Boss at finish line + approaching gates & hazards
       if (this.state === STATES.TITLE) {
         this._drawDistantBoss(ctx);
-        this._drawHero(ctx, VANISHING_X, PLAYER_Y, 1.0);
-      } else if (this.state === STATES.PLAYING) {
-        this._drawDistantBoss(ctx);
+        this._drawHero(ctx, L.vx, L.playerY, L.heroScale);
+      } else if (this.state === STATES.PLAYING || this.state === STATES.SUBSCRIBE_PAUSE) {
+        // Hide distant finish-line boss during Sonic YouTube promotion pause
+        if (this.state !== STATES.SUBSCRIBE_PAUSE) {
+          this._drawDistantBoss(ctx);
+        }
+        // Stage 2 (after Gate 1): Capybara dances live slightly higher & smaller on the left
+        if (this.state === STATES.PLAYING && this.decisionsCompleted === 1) {
+          this._drawSpriteSheetFrame(
+            ctx,
+            "stage2_capybara_sheet",
+            5, 427, 420, 20, 2.00,
+            L.stage2CapyX, L.stage2CapyY, L.stage2CapyH,
+            this.runTime,
+            true
+          );
+        }
         this._drawWorldEntities(ctx);
-        const px = VANISHING_X + this.playerNormX * ROAD_HALF_WIDTH_AT_PLAYER;
-        this._drawHero(ctx, px, PLAYER_Y, 1.0);
+        const px = L.vx + this.playerNormX * L.roadHalfW;
+        this._drawHero(ctx, px, L.playerY, L.heroScale);
       } else if (this.state === STATES.BOSS_FIGHT) {
         this._drawBossFight(ctx);
       } else if (this.state === STATES.RESULT_WIN) {
@@ -408,11 +618,14 @@
         this._drawLoseStage(ctx);
       }
 
-      // 4. White anime-style speed lines around outer edges (Section 4)
+      // 4. White anime-style speed lines around outer edges
       if (this.state === STATES.TITLE) {
         this.vfx.drawSpeedLines(ctx, 0.35);
-      } else if (this.state === STATES.PLAYING || this.state === STATES.BOSS_FIGHT) {
-        const ramp = this.state === STATES.PLAYING ? Math.min(1, 0.55 + this.runTime * 0.4) : 0.8;
+      } else if (this.state === STATES.PLAYING || this.state === STATES.SUBSCRIBE_PAUSE || this.state === STATES.BOSS_FIGHT) {
+        let ramp = 0.85;
+        if (this.state === STATES.PLAYING || this.state === STATES.SUBSCRIBE_PAUSE) {
+          ramp = (this.decisionsCompleted === 0 || this.decisionsCompleted >= 4) ? 0.95 : 0.72;
+        }
         this.vfx.drawSpeedLines(ctx, ramp);
       }
 
@@ -425,13 +638,16 @@
         this.vfx.drawConfetti(ctx);
       }
 
-      // 7. Top HUD: 5 progress slots + pendulum-swinging Hero (left) & Boss (right) mascots (Section 7 & 8)
+      // 7. Top HUD: 5 enlarged gate record slots + enlarged Hero (left) & Boss (right) mascots (NO sound icon!)
       this._drawTopHUD(ctx);
 
-      // 8. Clean UI overlays (no social media UI!)
-      if (this.state === STATES.TITLE) {
-        this._drawTitleOverlay(ctx);
-      } else if (this.state === STATES.RESULT_WIN) {
+      // 7b. Mid-game 6-second transparent Subscribe sticker (Hero & Boss HUD mascots hidden during pause)
+      if (this.state === STATES.SUBSCRIBE_PAUSE) {
+        this._drawSubscribeSticker(ctx);
+      }
+
+      // 8. Clean Win / Lose Headline Only (no subtext, no PLAY AGAIN button on canvas)
+      if (this.state === STATES.RESULT_WIN) {
         this._drawResultOverlay(ctx, true);
       } else if (this.state === STATES.RESULT_LOSE) {
         this._drawResultOverlay(ctx, false);
@@ -441,131 +657,131 @@
     }
 
     _drawBackground(ctx) {
-      const grad = ctx.createLinearGradient(0, 0, 0, LOGICAL_HEIGHT);
+      const L = this.layout;
+      const grad = ctx.createLinearGradient(0, 0, 0, L.h);
       grad.addColorStop(0, this.theme.bgTop);
       grad.addColorStop(1, this.theme.bgBottom);
       ctx.fillStyle = grad;
-      ctx.fillRect(-30, -30, LOGICAL_WIDTH + 60, LOGICAL_HEIGHT + 60);
+      ctx.fillRect(-30, -30, L.w + 60, L.h + 60);
     }
 
     _drawRoad(ctx) {
-      const topHalf = ROAD_HALF_WIDTH_AT_PLAYER * 0.16;
-      const botPerspective = (LOGICAL_HEIGHT - VANISHING_Y) / (PLAYER_Y - VANISHING_Y);
-      const botScale = 0.16 + 0.84 * botPerspective;
-      const botHalf = ROAD_HALF_WIDTH_AT_PLAYER * botScale;
+      const L = this.layout;
+      const minS = L.roadMinScale;
+      const spanS = 1 - minS;
+      const topHalf = L.roadHalfW * minS;
+      const botPerspective = (L.h - L.vy) / (L.playerY - L.vy);
+      const botScale = minS + spanS * botPerspective;
+      const botHalf = L.roadHalfW * botScale;
 
-      const roadGrad = ctx.createLinearGradient(0, VANISHING_Y, 0, LOGICAL_HEIGHT);
+      const roadGrad = ctx.createLinearGradient(0, L.vy, 0, L.h);
       roadGrad.addColorStop(0, this.theme.roadTop);
       roadGrad.addColorStop(0.5, this.theme.roadMid);
       roadGrad.addColorStop(1, this.theme.roadBottom);
 
       ctx.save();
       ctx.beginPath();
-      ctx.moveTo(VANISHING_X - topHalf, VANISHING_Y);
-      ctx.lineTo(VANISHING_X + topHalf, VANISHING_Y);
-      ctx.lineTo(VANISHING_X + botHalf, LOGICAL_HEIGHT);
-      ctx.lineTo(VANISHING_X - botHalf, LOGICAL_HEIGHT);
+      ctx.moveTo(L.vx - topHalf, L.vy);
+      ctx.lineTo(L.vx + topHalf, L.vy);
+      ctx.lineTo(L.vx + botHalf, L.h);
+      ctx.lineTo(L.vx - botHalf, L.h);
       ctx.closePath();
       ctx.fillStyle = roadGrad;
       ctx.fill();
 
       ctx.clip();
 
-      // Subtle alternating road surface bands for clear forward speed
       const bandCount = 10;
       for (let i = 0; i < bandCount; i++) {
         const z0 = (i + this.trackScroll) / bandCount;
         const z1 = (i + 0.5 + this.trackScroll) / bandCount;
-        const p0 = Math.pow(z0, 2.2) * botPerspective;
-        const p1 = Math.pow(z1, 2.2) * botPerspective;
-        const y0 = VANISHING_Y + p0 * (PLAYER_Y - VANISHING_Y);
-        const y1 = VANISHING_Y + p1 * (PLAYER_Y - VANISHING_Y);
+        const p0 = Math.pow(z0, L.roadCurvePow) * botPerspective;
+        const p1 = Math.pow(z1, L.roadCurvePow) * botPerspective;
+        const y0 = L.vy + p0 * (L.playerY - L.vy);
+        const y1 = L.vy + p1 * (L.playerY - L.vy);
         ctx.fillStyle = "rgba(255, 255, 255, 0.045)";
-        ctx.fillRect(0, y0, LOGICAL_WIDTH, Math.max(2, y1 - y0));
+        ctx.fillRect(0, y0, L.w, Math.max(2, y1 - y0));
       }
 
-      // Subtle dashed center divider separating Left & Right lanes
       const dashCount = 9;
       for (let i = 0; i < dashCount; i++) {
         const z0 = (i + this.trackScroll) / dashCount;
         const z1 = Math.min(1.18, z0 + 0.42 / dashCount);
-        const p0 = Math.pow(z0, 2.2) * botPerspective;
-        const p1 = Math.pow(z1, 2.2) * botPerspective;
-        const y0 = VANISHING_Y + p0 * (PLAYER_Y - VANISHING_Y);
-        const y1 = VANISHING_Y + p1 * (PLAYER_Y - VANISHING_Y);
+        const p0 = Math.pow(z0, L.roadCurvePow) * botPerspective;
+        const p1 = Math.pow(z1, L.roadCurvePow) * botPerspective;
+        const y0 = L.vy + p0 * (L.playerY - L.vy);
+        const y1 = L.vy + p1 * (L.playerY - L.vy);
         const w0 = 4 + 14 * p0;
         const w1 = 4 + 14 * p1;
         ctx.fillStyle = "rgba(255, 255, 255, 0.42)";
         ctx.beginPath();
-        ctx.moveTo(VANISHING_X - w0 * 0.5, y0);
-        ctx.lineTo(VANISHING_X + w0 * 0.5, y0);
-        ctx.lineTo(VANISHING_X + w1 * 0.5, y1);
-        ctx.lineTo(VANISHING_X - w1 * 0.5, y1);
+        ctx.moveTo(L.vx - w0 * 0.5, y0);
+        ctx.lineTo(L.vx + w0 * 0.5, y0);
+        ctx.lineTo(L.vx + w1 * 0.5, y1);
+        ctx.lineTo(L.vx - w1 * 0.5, y1);
         ctx.closePath();
         ctx.fill();
       }
       ctx.restore();
 
-      // Crisp finish-line band at horizon
       ctx.fillStyle = "rgba(255, 255, 255, 0.50)";
-      ctx.fillRect(VANISHING_X - topHalf, VANISHING_Y - 4, topHalf * 2, 8);
+      ctx.fillRect(L.vx - topHalf, L.vy - 4, topHalf * 2, 8);
 
-      // Fixed red-and-white striped borders along both sides of the road (Section 4)
       const railSegs = 14;
       for (let i = 0; i < railSegs; i++) {
         const z0 = (i + this.trackScroll) / railSegs;
         const z1 = (i + 1 + this.trackScroll) / railSegs;
-        const p0 = Math.pow(Math.min(1.2, z0), 2.2) * botPerspective;
-        const p1 = Math.pow(Math.min(1.2, z1), 2.2) * botPerspective;
-        const y0 = VANISHING_Y + p0 * (PLAYER_Y - VANISHING_Y);
-        const y1 = VANISHING_Y + p1 * (PLAYER_Y - VANISHING_Y);
-        const s0 = 0.16 + 0.84 * p0;
-        const s1 = 0.16 + 0.84 * p1;
-        const hw0 = ROAD_HALF_WIDTH_AT_PLAYER * s0;
-        const hw1 = ROAD_HALF_WIDTH_AT_PLAYER * s1;
+        const p0 = Math.pow(Math.min(1.2, z0), L.roadCurvePow) * botPerspective;
+        const p1 = Math.pow(Math.min(1.2, z1), L.roadCurvePow) * botPerspective;
+        const y0 = L.vy + p0 * (L.playerY - L.vy);
+        const y1 = L.vy + p1 * (L.playerY - L.vy);
+        const s0 = minS + spanS * p0;
+        const s1 = minS + spanS * p1;
+        const hw0 = L.roadHalfW * s0;
+        const hw1 = L.roadHalfW * s1;
         const rw0 = 5 + 22 * s0;
         const rw1 = 5 + 22 * s1;
 
         ctx.fillStyle = i % 2 === 0 ? "#ef4444" : "#f8fafc";
 
-        // Left border
         ctx.beginPath();
-        ctx.moveTo(VANISHING_X - hw0 - rw0, y0);
-        ctx.lineTo(VANISHING_X - hw0 + rw0 * 0.15, y0);
-        ctx.lineTo(VANISHING_X - hw1 + rw1 * 0.15, y1);
-        ctx.lineTo(VANISHING_X - hw1 - rw1, y1);
+        ctx.moveTo(L.vx - hw0 - rw0, y0);
+        ctx.lineTo(L.vx - hw0 + rw0 * 0.15, y0);
+        ctx.lineTo(L.vx - hw1 + rw1 * 0.15, y1);
+        ctx.lineTo(L.vx - hw1 - rw1, y1);
         ctx.closePath();
         ctx.fill();
 
-        // Right border
         ctx.beginPath();
-        ctx.moveTo(VANISHING_X + hw0 - rw0 * 0.15, y0);
-        ctx.lineTo(VANISHING_X + hw0 + rw0, y0);
-        ctx.lineTo(VANISHING_X + hw1 + rw1, y1);
-        ctx.lineTo(VANISHING_X + hw1 - rw1 * 0.15, y1);
+        ctx.moveTo(L.vx + hw0 - rw0 * 0.15, y0);
+        ctx.lineTo(L.vx + hw0 + rw0, y0);
+        ctx.lineTo(L.vx + hw1 + rw1, y1);
+        ctx.lineTo(L.vx + hw1 - rw1 * 0.15, y1);
         ctx.closePath();
         ctx.fill();
       }
     }
 
     _drawDistantBoss(ctx) {
+      const L = this.layout;
       const proj = this.projectZ(0.05);
       const aspect = this.assets.getAspect("boss", 0.76);
-      const bh = 490 * proj.scale;
+      const bh = L.distantBossH * proj.scale;
       const bw = bh * aspect;
       const bob = Math.sin(this.clock * 4) * 3;
-      this._drawGroundShadow(ctx, VANISHING_X, proj.y + 4, bw * 0.36, 5, 0.3);
-      this.assets.draw(ctx, "boss", VANISHING_X - bw * 0.5, proj.y - bh + bob, bw, bh);
+      this._drawGroundShadow(ctx, L.vx, proj.y + 4, bw * 0.36, 5, 0.3);
+      this.assets.draw(ctx, "boss", L.vx - bw * 0.5, proj.y - bh + bob, bw, bh);
     }
 
     _drawWorldEntities(ctx) {
+      const L = this.layout;
       const drawList = [];
       const items = this.timeline.items;
       for (let i = 0; i < items.length; i++) {
         const item = items[i];
         const z = (this.runTime - item.spawnTime) / (item.hitTime - item.spawnTime);
         if (z < 0 || z > 1.12) continue;
-        if (item.type === "gate_pair" && item.triggered && z > 1.02) continue;
+        if (item.type === "gate_pair" && item.triggered && z > 1.05) continue;
         drawList.push({ kind: item.type, z, item });
       }
       drawList.sort((a, b) => a.z - b.z);
@@ -579,16 +795,16 @@
           const leftKey = item.goodSide === "left" ? "gate_good" : "gate_bad";
           const rightKey = item.goodSide === "right" ? "gate_good" : "gate_bad";
 
-          // Section 5: Gate occupies ~72% of its lane width with clear center gap!
-          const gw = proj.trackHalfW * 0.72;
+          // Cleanly sized gates filling each lane with comfortable center separation
+          const gw = proj.trackHalfW * 0.90;
           const aspect = this.assets.getAspect(leftKey, 0.83);
           const gh = gw / aspect;
-          const leftX = VANISHING_X - proj.trackHalfW * 0.53;
-          const rightX = VANISHING_X + proj.trackHalfW * 0.53;
+          const leftX = L.vx - proj.trackHalfW * 0.52;
+          const rightX = L.vx + proj.trackHalfW * 0.52;
 
           ctx.save();
           if (item.triggered) {
-            ctx.globalAlpha = Math.max(0, 1 - (entry.z - 0.92) / 0.10);
+            ctx.globalAlpha = Math.max(0, 1 - (entry.z - 0.97) / 0.08);
           }
           this._drawGroundShadow(ctx, leftX, proj.y, gw * 0.44, 18 * proj.scale, 0.24);
           this._drawGroundShadow(ctx, rightX, proj.y, gw * 0.44, 18 * proj.scale, 0.24);
@@ -598,8 +814,8 @@
         } else if (entry.kind === "hazard") {
           const item = entry.item;
           const laneNorm = item.lane === "left" ? -0.52 : 0.52;
-          const sx = VANISHING_X + laneNorm * proj.trackHalfW;
-          const sw = proj.trackHalfW * 0.78;
+          const sx = L.vx + laneNorm * proj.trackHalfW;
+          const sw = proj.trackHalfW * 0.90;
           const aspect = this.assets.getAspect("hazard", 2.28);
           const sh = sw / aspect;
           this._drawGroundShadow(ctx, sx, proj.y + 4 * proj.scale, sw * 0.46, 15 * proj.scale, 0.34);
@@ -624,14 +840,12 @@
       const h = (this.theme.stageHeights[String(stage)] || 500) * baseScale;
       const w = h * aspect;
 
-      // Section 6: Positive gate scale-pop animation 1.0 -> 1.2 -> 1.0
       let popScale = 1.0;
       if (this.spritePopTimer > 0) {
         const t = 1 - this.spritePopTimer / 0.18;
         popScale = 1.0 + 0.20 * Math.sin(t * Math.PI);
       }
 
-      // Negative gate short squash animation
       let squashX = 1.0;
       let squashY = 1.0;
       if (this.spriteSquashTimer > 0) {
@@ -643,10 +857,10 @@
 
       const slideNorm = Math.max(-1, Math.min(1, this.playerVelX / 3.5));
       const tilt = this.state === STATES.PLAYING ? slideNorm * 0.12 : 0;
-      const runBob = this.state === STATES.PLAYING ? Math.abs(Math.sin(this.clock * 12)) * 16 : 0;
+      const runBob = this.state === STATES.PLAYING ? Math.abs(Math.sin(this.clock * 15)) * (18 * this.layout.heroScale) : 0;
       const invulnAlpha = (this.hazardInvulnTimer > 0 && Math.floor(this.hazardInvulnTimer * 24) % 2 === 0) ? 0.62 : 1.0;
 
-      this._drawGroundShadow(ctx, cx, bottomY + 8, w * 0.36, 24 * baseScale, 0.32);
+      this._drawGroundShadow(ctx, cx, bottomY + 8 * this.layout.heroScale, w * 0.36, 24 * baseScale, 0.32);
 
       ctx.save();
       ctx.globalAlpha = invulnAlpha;
@@ -655,7 +869,6 @@
       ctx.scale(popScale * squashX, popScale * squashY);
       this.assets.draw(ctx, key, -w * 0.5, -h, w, h);
 
-      // Red damage flash on hazard collision (Section 9)
       if (this.damageFlashTimer > 0) {
         const flashAlpha = (this.damageFlashTimer / 0.25) * 0.56;
         ctx.fillStyle = `rgba(239, 68, 68, ${flashAlpha.toFixed(3)})`;
@@ -667,21 +880,19 @@
     }
 
     _drawBossFight(ctx) {
+      const L = this.layout;
       const chargeDur = this.timeline.bossChargeDuration;
       if (this.stateTime < chargeDur) {
-        // Boss charges from finish line toward Hero at center road
         const p = this.stateTime / chargeDur;
-        const lionStartX = VANISHING_X + this.playerNormX * ROAD_HALF_WIDTH_AT_PLAYER;
-        const lionX = lionStartX + (VANISHING_X - lionStartX) * p;
+        const lionStartX = L.vx + this.playerNormX * L.roadHalfW;
+        const lionX = lionStartX + (L.vx - lionStartX) * p;
 
         const gProj = this.projectZ(0.05 + 0.90 * p);
-        const gh = 540 * gProj.scale;
+        const gh = L.distantBossH * 1.1 * gProj.scale;
         const gw = gh * this.assets.getAspect("boss", 0.76);
-        this.assets.draw(ctx, "boss", VANISHING_X - gw * 0.5, gProj.y - gh, gw, gh);
-        this._drawHero(ctx, lionX, PLAYER_Y, 1.0);
+        this.assets.draw(ctx, "boss", L.vx - gw * 0.5, gProj.y - gh, gw, gh);
+        this._drawHero(ctx, lionX, L.playerY, L.heroScale);
       } else {
-        // STRICT RULE (Section 13 & 24.16-17):
-        // Both Hero AND Boss are 100% invisible! Large cartoon grey dust cloud covers everything!
         const cloudT = this.stateTime - chargeDur;
         const pulse = 1.0 + 0.12 * Math.sin(cloudT * 18);
         const wobble = Math.sin(cloudT * 22) * 0.11;
@@ -689,86 +900,139 @@
         const jy = Math.cos(cloudT * 36) * 14;
 
         const aspect = this.assets.getAspect("dust_cloud", 1.15);
-        const ch = 660 * pulse;
+        const ch = L.dustBaseH * pulse;
         const cw = ch * aspect;
 
-        this._drawGroundShadow(ctx, VANISHING_X, 1550, 290, 38, 0.34);
+        this._drawGroundShadow(ctx, L.vx, L.dustGroundY, L.dustGroundRx, 38 * L.heroScale, 0.34);
         this.vfx.drawFightExtras(ctx, cloudT);
 
         ctx.save();
-        ctx.translate(VANISHING_X + jx, 1320 + jy);
+        ctx.translate(L.vx + jx, L.bossFightY + jy);
         ctx.rotate(wobble);
         this.assets.draw(ctx, "dust_cloud", -cw * 0.5, -ch * 0.5, cw, ch);
         ctx.restore();
       }
     }
 
-    _drawWinStage(ctx) {
-      // Defeated Boss small & knocked sideways cleanly above/behind Hero in background road
-      const bossAspect = this.assets.getAspect("boss", 0.76);
-      const bh = 195;
-      const bw = bh * bossAspect;
+    _drawCrossMark(ctx, cx, cy, size, fillColor = "#ef4444", outlineColor = "#111115") {
+      const arm = size * 0.34;
       ctx.save();
-      ctx.translate(VANISHING_X + 165, 890);
-      ctx.rotate(Math.PI * 0.48);
-      ctx.globalAlpha = 0.92;
-      this.assets.draw(ctx, "boss", -bw * 0.5, -bh * 0.5, bw, bh);
-      ctx.restore();
+      ctx.translate(cx, cy);
+      ctx.lineCap = "round";
 
-      // Golden celebration glow behind Stage +3 Hero
+      ctx.strokeStyle = outlineColor;
+      ctx.lineWidth = size * 0.30;
+      ctx.beginPath();
+      ctx.moveTo(-arm, -arm);
+      ctx.lineTo(arm, arm);
+      ctx.moveTo(arm, -arm);
+      ctx.lineTo(-arm, arm);
+      ctx.stroke();
+
+      ctx.strokeStyle = fillColor;
+      ctx.lineWidth = size * 0.19;
+      ctx.beginPath();
+      ctx.moveTo(-arm, -arm);
+      ctx.lineTo(arm, arm);
+      ctx.moveTo(arm, -arm);
+      ctx.lineTo(-arm, arm);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    _drawWinStage(ctx) {
+      const L = this.layout;
+      const bossAspect = this.assets.getAspect("boss", 0.76);
+      const bh = L.winBossH;
+      const bw = bh * bossAspect;
+
+      // Defeated Gorilla Boss + Red Cross shifted above YOU WIN! right below top 5 record slots
+      this._drawGroundShadow(ctx, L.winBossX, L.winBossY, bw * 0.38, 12 * L.heroScale, 0.24);
+      this.assets.draw(ctx, "boss", L.winBossX - bw * 0.5, L.winBossY - bh, bw, bh);
+
+      const xPop = Math.min(1, this.stateTime / 0.28);
+      const xScale = 0.60 + 0.40 * Math.sin(xPop * Math.PI * 0.5);
+      this._drawCrossMark(
+        ctx,
+        L.winBossX - bw * 0.86,
+        L.winBossY - bh * 0.48,
+        L.winBossH * 0.68 * xScale,
+        "#ef4444",
+        "#111115"
+      );
+
+      // Left side: Animated dancing Roblox character GIF
+      this._drawSpriteSheetFrame(
+        ctx,
+        "win_roblox_sheet",
+        6, 345, 390, 29, 1.94,
+        L.winRobloxX, L.winRobloxY, L.winRobloxH,
+        this.stateTime,
+        true
+      );
+
+      // Right side: Animated GTA squad dance mirroring Roblox on the left
+      this._drawSpriteSheetFrame(
+        ctx,
+        "win_gta_sheet",
+        7, 320, 268, 35, 2.92,
+        L.winGtaX, L.winGtaY, L.winGtaH,
+        this.stateTime,
+        true
+      );
+
       const pulse = 1 + 0.08 * Math.sin(this.stateTime * 6);
       ctx.save();
-      const grad = ctx.createRadialGradient(VANISHING_X, 1300, 30, VANISHING_X, 1300, 420 * pulse);
+      const grad = ctx.createRadialGradient(L.vx, L.winAuraY, 20, L.vx, L.winAuraY, L.winAuraR * pulse);
       grad.addColorStop(0, "rgba(250, 204, 21, 0.72)");
       grad.addColorStop(0.55, "rgba(34, 197, 94, 0.25)");
       grad.addColorStop(1, "rgba(34, 197, 94, 0)");
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(VANISHING_X, 1300, 420 * pulse, 0, Math.PI * 2);
+      ctx.arc(L.vx, L.winAuraY, L.winAuraR * pulse, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      const bounce = Math.abs(Math.sin(this.stateTime * 4.8)) * 28;
-      this._drawHero(ctx, VANISHING_X, PLAYER_Y + 35 - bounce, 1.15, this.theme.winStage);
+      const bounce = Math.abs(Math.sin(this.stateTime * 4.8)) * (28 * L.heroScale);
+      this._drawHero(ctx, L.vx, L.winHeroY - bounce, L.winHeroScale, this.theme.winStage);
     }
 
     _drawLoseStage(ctx) {
-      // Section 15 & Ref 6: Defeated Hero visible smaller in upper area, enlarged victorious Boss in foreground!
+      const L = this.layout;
       const heroKey = this.theme.stageAssetKey(this.stage);
       const heroAspect = this.assets.getAspect(heroKey, 0.62);
-      const hh = 260;
+      const hh = L.loseHeroH;
       const hw = hh * heroAspect;
-      this._drawGroundShadow(ctx, 290, 1020, hw * 0.38, 14, 0.25);
-      this.assets.draw(ctx, heroKey, 290 - hw * 0.5, 1020 - hh, hw, hh);
+      this._drawGroundShadow(ctx, L.loseHeroX, L.loseHeroY, hw * 0.38, 14 * L.heroScale, 0.25);
+      this.assets.draw(ctx, heroKey, L.loseHeroX - hw * 0.5, L.loseHeroY - hh, hw, hh);
 
-      // Enlarged victorious Boss in foreground center
       const bossAspect = this.assets.getAspect("boss", 0.76);
-      const bh = 640;
+      const bh = L.loseBossH;
       const bw = bh * bossAspect;
       const flex = 1.0 + 0.03 * Math.sin(this.stateTime * 5.5);
-      this._drawGroundShadow(ctx, VANISHING_X, PLAYER_Y + 45, bw * 0.42, 30, 0.36);
+      this._drawGroundShadow(ctx, L.vx, L.loseBossY, bw * 0.42, 30 * L.heroScale, 0.36);
 
       ctx.save();
-      ctx.translate(VANISHING_X, PLAYER_Y + 45);
+      ctx.translate(L.vx, L.loseBossY);
       ctx.scale(flex, 2.0 - flex);
       this.assets.draw(ctx, "boss", -bw * 0.5, -bh, bw, bh);
       ctx.restore();
 
-      // Section 15 & Ref 6: Giant blue X with thick black outline!
+      // Giant Red X cross on defeat (same size, red color)
       const pop = Math.min(1, this.stateTime / 0.28);
       const xScale = 0.55 + 0.45 * Math.sin(pop * Math.PI * 0.5) + 0.05 * Math.sin(this.stateTime * 6);
-      const xSize = 310 * xScale;
-      this.assets.draw(ctx, "lose_x", VANISHING_X - xSize * 0.5, 845 - xSize * 0.5, xSize, xSize);
+      const xSize = L.loseXSize * xScale;
+      this._drawCrossMark(ctx, L.vx, L.loseXY, xSize, "#ef4444", "#111115");
     }
 
-    // ==================== TOP HUD (SECTION 7, 8 & 19.B) ====================
+    // ==================== TOP HUD (ENLARGED 5 GATE RECORDS + HERO & BOSS MASCOTS, NO MUTE BTN) ====================
     _drawTopHUD(ctx) {
-      // 1. Five progress slots at top-center
-      const slotSize = 110;
-      const gap = 24;
+      const L = this.layout;
+      const slotSize = L.slotSize;
+      const gap = L.slotGap;
       const totalW = slotSize * 5 + gap * 4;
-      const startX = (LOGICAL_WIDTH - totalW) * 0.5;
-      const slotY = 44;
+      const startX = (L.w - totalW) * 0.5;
+      const slotY = L.slotY;
 
       for (let i = 0; i < 5; i++) {
         const slot = this.hudSlots[i];
@@ -790,213 +1054,123 @@
         ctx.restore();
       }
 
-      // 2. Section 8 & 19.B: Hero Mascot TOP-LEFT, Boss Mascot TOP-RIGHT, fixed pivot, pendulum swing -45° .. +45°!
-      const maxAngle = Math.PI / 4; // 45 degrees
+        if (this.state === STATES.SUBSCRIBE_PAUSE || this.state === STATES.RESULT_WIN) {
+          return;
+        }
 
-      // Hero Mascot (Top-Left, fixed center (152, 290))
-      const heroAngle = Math.sin(this.clock * 2.8) * maxAngle;
-      const heroH = 190;
-      const heroW = heroH * this.assets.getAspect("hero_mascot", 0.62);
-      ctx.save();
-      ctx.translate(152, 290);
-      ctx.rotate(heroAngle);
-      this.assets.draw(ctx, "hero_mascot", -heroW * 0.5, -heroH * 0.5, heroW, heroH);
-      ctx.restore();
+        // Stage 3 & Stage 4 (up until Sonic promotion): replace Hero mascot with Tom and Boss mascot with Jerry (no rotation)
+        if (this.state === STATES.PLAYING && (this.decisionsCompleted === 2 || this.decisionsCompleted === 3) && !this.subscribeShown) {
+          const tomH = L.hudMascotH * 0.96;
+          const tomW = tomH * (432 / 382);
+          const tomX = Math.max(tomW * 0.5 + 8, L.hudHeroX);
+          this._drawSpriteSheetFrame(
+            ctx,
+            "stage3_tom_sheet",
+            5, 432, 382, 20, 2.00,
+            tomX, L.hudMascotY + tomH * 0.5, tomH,
+            this.runTime,
+            false
+          );
 
-      // Boss Mascot (Top-Right, fixed center (928, 290), slightly different swing timing)
-      const bossAngle = Math.sin(this.clock * 3.15 + 1.15) * maxAngle;
-      const bossH = 190;
-      const bossW = bossH * this.assets.getAspect("boss_mascot", 0.76);
-      ctx.save();
-      ctx.translate(928, 290);
-      ctx.rotate(bossAngle);
-      this.assets.draw(ctx, "boss_mascot", -bossW * 0.5, -bossH * 0.5, bossW, bossH);
-      ctx.restore();
+          const jerryH = L.hudMascotH * 1.02;
+          this._drawSpriteSheetFrame(
+            ctx,
+            "stage3_jerry_sheet",
+            4, 184, 250, 12, 0.80,
+            L.hudBossX, L.hudMascotY + jerryH * 0.5, jerryH,
+            this.runTime,
+            false
+          );
+          return;
+        }
 
-      // 3. Mute/Unmute icon button top-right corner
-      this._drawMuteButton(ctx);
-    }
+        const maxAngle = (Math.PI * 30) / 180; // Smooth 30-degree pendulum swing keeping large mascots clear of lowered HUD slots & headline
 
-    _drawMuteButton(ctx) {
-      const { x, y, w, h } = this.muteBtn;
-      const muted = this.audio.isMuted();
-      ctx.save();
-      ctx.fillStyle = muted ? "rgba(239, 68, 68, 0.90)" : "rgba(24, 24, 30, 0.68)";
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, h, 16);
-      ctx.fill();
-      ctx.stroke();
+        // Enlarged Hero Mascot (Top-Left)
+        const heroAngle = Math.sin(this.clock * 2.8) * maxAngle;
+        const heroH = L.hudMascotH;
+        const heroW = heroH * this.assets.getAspect("hero_mascot", 0.62);
+        ctx.save();
+        ctx.translate(L.hudHeroX, L.hudMascotY);
+        ctx.rotate(heroAngle);
+        this.assets.draw(ctx, "hero_mascot", -heroW * 0.5, -heroH * 0.5, heroW, heroH);
+        ctx.restore();
 
-      const cx = x + w * 0.42;
-      const cy = y + h * 0.5;
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.moveTo(cx - 12, cy - 8);
-      ctx.lineTo(cx - 4, cy - 8);
-      ctx.lineTo(cx + 8, cy - 17);
-      ctx.lineTo(cx + 8, cy + 17);
-      ctx.lineTo(cx - 4, cy + 8);
-      ctx.lineTo(cx - 12, cy + 8);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 4;
-      ctx.lineCap = "round";
-      if (!muted) {
-        ctx.beginPath();
-        ctx.arc(cx + 9, cy, 10, -0.7, 0.7);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(cx + 10, cy, 18, -0.7, 0.7);
-        ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.moveTo(cx + 12, cy - 10);
-        ctx.lineTo(cx + 26, cy + 10);
-        ctx.moveTo(cx + 26, cy - 10);
-        ctx.lineTo(cx + 12, cy + 10);
-        ctx.stroke();
+        // Enlarged Boss Mascot (Top-Right)
+        const bossAngle = Math.sin(this.clock * 3.15 + 1.15) * maxAngle;
+        const bossH = L.hudMascotH;
+        const bossW = bossH * this.assets.getAspect("boss_mascot", 0.76);
+        ctx.save();
+        ctx.translate(L.hudBossX, L.hudMascotY);
+        ctx.rotate(bossAngle);
+        this.assets.draw(ctx, "boss_mascot", -bossW * 0.5, -bossH * 0.5, bossW, bossH);
+        ctx.restore();
       }
-      ctx.restore();
+
+      _drawSpriteSheetFrame(ctx, assetKey, cols, fw, fh, frameCount, cycleSec, cx, bottomY, drawH, elapsedSec, drawShadow = false) {
+        const entry = this.assets.entries.get(assetKey);
+        if (!entry || !entry.loaded || entry.failed) return;
+        const frameDur = cycleSec / frameCount;
+        const t = Math.max(0, elapsedSec);
+        const frameIdx = Math.floor((t % cycleSec) / frameDur) % frameCount;
+        const col = frameIdx % cols;
+        const row = Math.floor(frameIdx / cols);
+        const drawW = drawH * (fw / fh);
+        if (drawShadow) {
+          this._drawGroundShadow(ctx, cx, bottomY, drawW * 0.34, 14 * this.layout.heroScale, 0.24);
+        }
+        ctx.drawImage(
+          entry.img,
+          col * fw,
+          row * fh,
+          fw,
+          fh,
+          cx - drawW * 0.5,
+          bottomY - drawH,
+          drawW,
+          drawH
+        );
+      }
+
+      _drawSubscribeSticker(ctx) {
+        const L = this.layout;
+        const vid = this.assets.getStickerVideo ? this.assets.getStickerVideo() : null;
+        if (!vid || vid.readyState < 2 || !vid.videoWidth) return;
+        ctx.save();
+        ctx.drawImage(
+          vid,
+          L.stickerX - L.stickerW * 0.5,
+          L.stickerY - L.stickerH * 0.5,
+          L.stickerW,
+          L.stickerH
+        );
+        ctx.restore();
+      }
+
+      // ==================== CLEAN END HEADLINE ONLY (NO SUBTEXT, NO PLAY AGAIN IN RECORDING) ====================
+      _drawResultOverlay(ctx, isWin) {
+        const L = this.layout;
+        const pop = Math.min(1, this.stateTime / 0.25);
+        const scale = pop < 1 ? 0.65 + 0.42 * Math.sin(pop * Math.PI * 0.75) : 1.0;
+
+        const y = (isWin && L.winResultY) ? L.winResultY : L.resultY;
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.translate(L.vx, y);
+        ctx.scale(scale, scale);
+
+        ctx.font = `900 ${L.resultFontPx}px 'Trebuchet MS', 'Segoe UI', sans-serif`;
+        ctx.lineJoin = "round";
+        ctx.lineWidth = Math.round(L.resultFontPx * 0.145);
+        ctx.strokeStyle = "#111115";
+        const headline = isWin ? this.theme.winHeadline : this.theme.loseHeadline;
+        ctx.strokeText(headline, 0, 0);
+        ctx.fillStyle = isWin ? "#22c55e" : "#ef4444";
+        ctx.fillText(headline, 0, 0);
+        ctx.restore();
+      }
     }
-
-    // ==================== OVERLAYS (CLEAN GAME UI ONLY) ====================
-    _drawTitleOverlay(ctx) {
-      ctx.save();
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-
-      // Clean Level 2 badge
-      ctx.fillStyle = "rgba(24, 24, 30, 0.82)";
-      ctx.strokeStyle = "#fde047";
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.roundRect(120, 520, 840, 210, 38);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.font = "900 34px 'Trebuchet MS', 'Segoe UI', sans-serif";
-      ctx.fillStyle = "#4ade80";
-      ctx.fillText(this.theme.levelLabel, VANISHING_X, 562);
-
-      ctx.font = "900 62px 'Trebuchet MS', 'Segoe UI', sans-serif";
-      ctx.lineWidth = 9;
-      ctx.strokeStyle = "#111115";
-      ctx.strokeText(`${this.theme.titleTop} ${this.theme.titleBottom}`, VANISHING_X, 632);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillText(`${this.theme.titleTop} ${this.theme.titleBottom}`, VANISHING_X, 632);
-
-      ctx.font = "800 24px 'Trebuchet MS', 'Segoe UI', sans-serif";
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fillText(this.theme.controlsHint, VANISHING_X, 692);
-
-      // Pulsing TAP TO START CTA
-      const pulse = 1.0 + 0.05 * Math.sin(this.clock * 5.2);
-      const { x, y, w, h } = this.startBtn;
-      ctx.translate(x + w * 0.5, y + h * 0.5);
-      ctx.scale(pulse, pulse);
-
-      ctx.shadowColor = "rgba(0, 0, 0, 0.42)";
-      ctx.shadowBlur = 24;
-      ctx.shadowOffsetY = 10;
-
-      const grad = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
-      grad.addColorStop(0, "#4ade80");
-      grad.addColorStop(1, "#16a34a");
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.roundRect(-w * 0.5, -h * 0.5, w, h, 66);
-      ctx.fill();
-
-      ctx.shadowBlur = 0;
-      ctx.shadowOffsetY = 0;
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = "#ffffff";
-      ctx.stroke();
-
-      ctx.font = "900 54px 'Trebuchet MS', 'Segoe UI', sans-serif";
-      ctx.lineWidth = 9;
-      ctx.strokeStyle = "#052e16";
-      ctx.strokeText("TAP TO START", 0, 3);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillText("TAP TO START", 0, 3);
-      ctx.restore();
-    }
-
-    _drawResultOverlay(ctx, isWin) {
-      const pop = Math.min(1, this.stateTime / 0.25);
-      const scale = pop < 1 ? 0.65 + 0.42 * Math.sin(pop * Math.PI * 0.75) : 1.0;
-
-      ctx.save();
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-
-      // Clean bold YOU WIN! / YOU LOSE! text (Section 14, 15, 17 & Ref 6)
-      ctx.save();
-      ctx.translate(VANISHING_X, 555);
-      ctx.scale(scale, scale);
-
-      ctx.font = "900 124px 'Trebuchet MS', 'Segoe UI', sans-serif";
-      ctx.lineJoin = "round";
-      ctx.lineWidth = 18;
-      ctx.strokeStyle = "#111115";
-      const headline = isWin ? this.theme.winHeadline : this.theme.loseHeadline;
-      ctx.strokeText(headline, 0, 0);
-      ctx.fillStyle = isWin ? "#22c55e" : "#ef4444";
-      ctx.fillText(headline, 0, 0);
-      ctx.restore();
-
-      // Readable stage summary line
-      const stageStr = this.stage > 0 ? `+${this.stage}` : `${this.stage}`;
-      const sub = isWin
-        ? this.theme.winSubtext
-        : `${this.theme.loseSubtextPrefix} ${stageStr} — NEED +${this.theme.winStage} TO WIN!`;
-      ctx.font = "900 32px 'Trebuchet MS', 'Segoe UI', sans-serif";
-      ctx.lineWidth = 8;
-      ctx.strokeStyle = "#111115";
-      ctx.strokeText(sub, VANISHING_X, 648);
-      ctx.fillStyle = isWin ? "#fde047" : "#fecaca";
-      ctx.fillText(sub, VANISHING_X, 648);
-
-      // PLAY AGAIN button
-      const pulse = 1.0 + 0.04 * Math.sin(this.stateTime * 5);
-      const { x, y, w, h } = this.restartBtn;
-      ctx.save();
-      ctx.translate(x + w * 0.5, y + h * 0.5);
-      ctx.scale(pulse, pulse);
-
-      ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
-      ctx.shadowBlur = 22;
-      ctx.shadowOffsetY = 9;
-
-      const btnGrad = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
-      btnGrad.addColorStop(0, "#facc15");
-      btnGrad.addColorStop(1, "#eab308");
-      ctx.fillStyle = btnGrad;
-      ctx.beginPath();
-      ctx.roundRect(-w * 0.5, -h * 0.5, w, h, 64);
-      ctx.fill();
-
-      ctx.shadowBlur = 0;
-      ctx.shadowOffsetY = 0;
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = "#ffffff";
-      ctx.stroke();
-
-      ctx.font = "900 48px 'Trebuchet MS', 'Segoe UI', sans-serif";
-      ctx.lineWidth = 8;
-      ctx.strokeStyle = "#422006";
-      ctx.strokeText("PLAY AGAIN", 0, 3);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillText("PLAY AGAIN", 0, 3);
-      ctx.restore();
-
-      ctx.restore();
-    }
-  }
 
   global.RUNNER_STATES = STATES;
   global.ModularRunnerEngine = ModularRunnerEngine;

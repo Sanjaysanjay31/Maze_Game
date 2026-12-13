@@ -35,12 +35,24 @@
       this.regenerateSpeedLines();
     }
 
+    resize(width, height, vanishingX, vanishingY) {
+      this.width = width;
+      this.height = height;
+      this.vx = vanishingX;
+      this.vy = vanishingY;
+      this.regenerateSpeedLines();
+    }
+
     /**
-     * Section 4: White anime-style speed streaks continuously flickering around outer screen edges,
+     * White anime-style speed streaks continuously flickering around outer screen edges,
      * extending inward from borders while strictly avoiding the HUD, character, and gate icons.
      */
     regenerateSpeedLines() {
       const count = 20;
+      const isLandscape = this.width > this.height;
+      const minHoriz = isLandscape ? 830 : 385;
+      const minInner = isLandscape ? 700 : 490;
+      const hudSafeY = isLandscape ? 430 : 370;
       this.speedLines = [];
       for (let i = 0; i < count; i++) {
         const onLeft = i % 2 === 0;
@@ -48,13 +60,13 @@
         const angle = onLeft ? (Math.PI - spread) : spread;
         const cos = Math.cos(angle);
         const sin = Math.sin(angle);
-        const horizDist = Math.abs(cos) > 0.18 ? 385 / Math.abs(cos) : 950;
-        const innerDist = Math.max(490, horizDist + Math.random() * 140);
+        const horizDist = Math.abs(cos) > 0.18 ? minHoriz / Math.abs(cos) : 950;
+        const innerDist = Math.max(minInner, horizDist + Math.random() * 140);
         const outerDist = innerDist + 320 + Math.random() * 260;
         const width = 6.0 + Math.random() * 8.0;
         const alpha = 0.50 + Math.random() * 0.40;
-        if (this.vy + sin * innerDist < 370) {
-          this.speedLines.push({ angle: onLeft ? Math.PI - 0.14 : 0.14, innerDist: 430, outerDist: 760, width, alpha });
+        if (this.vy + sin * innerDist < hudSafeY) {
+          this.speedLines.push({ angle: onLeft ? Math.PI - 0.14 : 0.14, innerDist: minInner - 40, outerDist: minInner + 290, width, alpha });
         } else {
           this.speedLines.push({ angle, innerDist, outerDist, width, alpha });
         }

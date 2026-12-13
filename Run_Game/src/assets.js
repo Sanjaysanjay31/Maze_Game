@@ -7,6 +7,56 @@
       this.total = 0;
       this.loadedCount = 0;
       this.failedKeys = [];
+      this.stickerVideo = null;
+      this.stickerVideoReady = false;
+    }
+
+    preloadStickerVideo(src = "assets/video/subscribe_meme.webm") {
+      return new Promise((resolve) => {
+        if (!document || !document.createElement) {
+          resolve(null);
+          return;
+        }
+        const vid = document.createElement("video");
+        vid.src = src;
+        vid.muted = true;
+        vid.playsInline = true;
+        vid.preload = "auto";
+        vid.style.position = "fixed";
+        vid.style.left = "-9999px";
+        vid.style.top = "-9999px";
+        vid.style.width = "2px";
+        vid.style.height = "2px";
+        vid.style.opacity = "0.01";
+        vid.style.pointerEvents = "none";
+        document.body.appendChild(vid);
+        this.stickerVideo = vid;
+
+        let settled = false;
+        const done = (ok) => {
+          if (settled) return;
+          settled = true;
+          this.stickerVideoReady = ok;
+          resolve(vid);
+        };
+
+        vid.addEventListener("canplaythrough", () => done(true), { once: true });
+        vid.addEventListener("loadeddata", () => done(true), { once: true });
+        vid.addEventListener("error", () => done(false), { once: true });
+        setTimeout(() => done(vid.readyState >= 2), 3500);
+        try { vid.load(); } catch (_) {}
+      });
+    }
+
+    getStickerVideo() {
+      return this.stickerVideo;
+    }
+
+    resetStickerVideo() {
+      const vid = this.stickerVideo;
+      if (!vid) return;
+      try { vid.pause(); } catch (_) {}
+      try { vid.currentTime = 0; } catch (_) {}
     }
 
     preloadTheme(theme, onProgress) {
